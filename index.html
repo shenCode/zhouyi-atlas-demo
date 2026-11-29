@@ -383,7 +383,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 66px 20px 104px 20px;
+      padding: 86px 20px 104px 20px;
       background-image:
         linear-gradient(rgba(212, 168, 83, 0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(212, 168, 83, 0.03) 1px, transparent 1px);
@@ -1227,6 +1227,169 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    
+    /* Zoom & Pan Stage */
+    .atlas-canvas-wrap {
+      overflow: hidden !important;
+      cursor: grab;
+      user-select: none;
+    }
+    .atlas-canvas-wrap.dragging { cursor: grabbing; }
+    .atlas-zoom-stage {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+    .atlas-canvas-wrap.dragging .atlas-zoom-stage { transition: none; }
+
+    /* Floating Zoom Controls */
+    .zoom-hud {
+      position: absolute;
+      left: 14px;
+      bottom: 98px;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: 8px;
+      padding: 3px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    .zoom-readout {
+      font-size: 11px;
+      color: var(--gold);
+      min-width: 42px;
+      text-align: center;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .zoom-readout:hover { background: var(--gold-soft); }
+
+    /* Contextual ELI5 Layout Guide Banner */
+    .layout-guide-banner {
+      position: absolute;
+      top: 48px;
+      left: 14px;
+      right: 195px;
+      z-index: 19;
+      background: rgba(24, 29, 34, 0.9);
+      border: 1px solid rgba(91, 154, 114, 0.38);
+      border-radius: 8px;
+      padding: 6px 10px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+    .layout-guide-banner.hidden { display: none; }
+    .eli5-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      background: rgba(91, 154, 114, 0.18);
+      border: 1px solid rgba(91, 154, 114, 0.45);
+      color: #8fd4a8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ELI5 Drawer Card */
+    .eli5-card {
+      background: linear-gradient(180deg, rgba(91, 154, 114, 0.11) 0%, rgba(212, 168, 83, 0.05) 100%);
+      border: 1px solid rgba(91, 154, 114, 0.36);
+      border-radius: 8px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .eli5-headline {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #bce5cb;
+    }
+    .eli5-block-label {
+      font-size: 10.5px;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .eli5-text {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+    .stage-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(91, 154, 114, 0.14);
+      color: #9dd9b3;
+      border: 1px solid rgba(91, 154, 114, 0.28);
+    }
+
+    /* Depth switcher in header */
+    .depth-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .depth-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Glossary cards */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .glossary-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .glossary-card h4 {
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .glossary-card p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 960px) {
+      .depth-label { display: none; }
+      .layout-guide-banner { top: 90px; }
+    }
+    @media (max-width: 640px) {
+      .zoom-hud { left: 8px; bottom: 96px; }
+      .layout-guide-banner { display: none; }
+    }
+
     /* Responsive */
     @media (max-width: 960px) {
       .version-tag, .palace-pill { display: none; }
@@ -1278,6 +1441,15 @@
     </div>
 
     <div class="top-actions">
+      <div class="depth-group" title="切换解读深度：白话入门(ELI5) / 进阶导读 / 原典考据">
+        <span class="depth-label">解读</span>
+        <div class="segmented" id="header-depth-seg">
+          <button class="seg-btn active" data-depth="eli5" type="button">白话</button>
+          <button class="seg-btn" data-depth="standard" type="button">进阶</button>
+          <button class="seg-btn" data-depth="scholar" type="button">原典</button>
+        </div>
+      </div>
+      <button id="btn-glossary" class="btn" type="button" title="零基础名词图解">? 百科</button>
       <button id="btn-compare" class="btn" type="button" title="双卦并列对照">⇄ 对照</button>
       <button id="btn-tour" class="btn btn-gold" type="button" title="经典名卦导览">▶ 导览</button>
     </div>
@@ -1374,8 +1546,26 @@
           </div>
         </div>
 
-        <!-- Main Scrollable Canvas Area -->
-        <div id="atlas-canvas-wrap" class="atlas-canvas-wrap"></div>
+        <!-- Contextual ELI5 Layout Guide Banner -->
+        <div id="layout-guide-banner" class="layout-guide-banner">
+          <span class="eli5-badge" id="guide-badge">白话图解</span>
+          <div id="guide-text" style="flex:1;line-height:1.55;"></div>
+          <button id="btn-guide-glossary" class="btn btn-sm" type="button" style="flex-shrink:0;">术语百科</button>
+          <button id="btn-guide-dismiss" class="btn btn-sm" type="button" title="收起提示" style="flex-shrink:0;">×</button>
+        </div>
+
+        <!-- Main Zoomable & Pannable Canvas Area -->
+        <div id="atlas-canvas-wrap" class="atlas-canvas-wrap">
+          <div id="atlas-zoom-stage" class="atlas-zoom-stage"></div>
+        </div>
+
+        <!-- Floating Zoom Controls -->
+        <div class="zoom-hud" aria-label="图谱缩放控制">
+          <button id="btn-zoom-out" class="btn btn-sm" type="button" title="缩小 (-)">－</button>
+          <span id="zoom-readout" class="zoom-readout" title="点击重置缩放与位置">100%</span>
+          <button id="btn-zoom-in" class="btn btn-sm" type="button" title="放大 (+)">＋</button>
+          <button id="btn-zoom-reset" class="btn btn-sm" type="button" title="适应屏幕 (0)">复位</button>
+        </div>
 
         <!-- Lower-Right Floating Digest Card (visible when detail drawer collapsed) -->
         <div id="digest-card" class="digest-card hidden">
@@ -1529,10 +1719,50 @@
   </div>
 </div>
 
+
+<!-- ELI5 Glossary Modal -->
+<div id="glossary-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:640px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <h3 class="serif" style="font-size:17px;color:var(--gold);">零基础读懂《周易》 · 术语白话百科</h3>
+        <div style="font-size:11.5px;color:var(--text-muted);">不用懂文言文，3 分钟看懂六十四卦的积木规则</div>
+      </div>
+      <button id="btn-glossary-close" class="btn btn-sm" type="button">关闭 ×</button>
+    </div>
+    <div class="glossary-grid">
+      <div class="glossary-card">
+        <h4>1. 阳爻 (———) 与 阴爻 (— —)</h4>
+        <p>就像电脑的 1 和 0、白天的太阳和夜晚的月亮：实线代表积极、明亮、主动的能量（阳）；断线代表柔顺、包容、蓄力的能量（阴）。</p>
+      </div>
+      <div class="glossary-card">
+        <h4>2. 八卦 = 8 种自然积木</h4>
+        <p>把 3 条爻叠在一起，共有 2×2×2 = 8 种组合，对应 8 种自然现象：乾(天)、兑(泽)、离(火)、震(雷)、巽(风)、坎(水)、艮(山)、坤(地)。</p>
+      </div>
+      <div class="glossary-card">
+        <h4>3. 六十四卦 = 两块积木相叠</h4>
+        <p>把上面一块八卦（外卦）和下面一块八卦（内卦）叠成 6 条爻，就有 8×8 = 64 个不同的人生场景和故事。</p>
+      </div>
+      <div class="glossary-card">
+        <h4>4. 为什么要「从下往上」读？</h4>
+        <p>就像一棵树从根部往树梢长！最下面叫「初爻」（起步），往上依次是二、三、四、五爻，最顶上叫「上爻」（结局或转折）。</p>
+      </div>
+      <div class="glossary-card">
+        <h4>5. 错卦 · 综卦 · 互卦 · 之卦</h4>
+        <p><strong>错卦</strong>＝黑白全反的「反面镜子」；<strong>综卦</strong>＝整卦倒过来读的「翻转视角」；<strong>互卦</strong>＝抽掉头尾看中间的「隐藏内核」；<strong>之卦</strong>＝某一条爻变化后的「未来走向」。</p>
+      </div>
+      <div class="glossary-card">
+        <h4>6. 世爻与应爻</h4>
+        <p>京房八宫里用来定位关系的两个锚点：<strong>世爻</strong>相当于故事里的「主角（自己）」，隔两位相对的<strong>应爻</strong>相当于「对手、伙伴或外部环境」。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
-const DATA = {"trigrams":{"乾":{"bits":"111","nature":"天","element":"金","en":"Heaven","attr":"健","fuxi":1,"symbol":"☰"},"兑":{"bits":"110","nature":"泽","element":"金","en":"Lake","attr":"说","fuxi":2,"symbol":"☱"},"离":{"bits":"101","nature":"火","element":"火","en":"Fire","attr":"丽","fuxi":3,"symbol":"☲"},"震":{"bits":"100","nature":"雷","element":"木","en":"Thunder","attr":"动","fuxi":4,"symbol":"☳"},"巽":{"bits":"011","nature":"风","element":"木","en":"Wind","attr":"入","fuxi":5,"symbol":"☴"},"坎":{"bits":"010","nature":"水","element":"水","en":"Water","attr":"陷","fuxi":6,"symbol":"☵"},"艮":{"bits":"001","nature":"山","element":"土","en":"Mountain","attr":"止","fuxi":7,"symbol":"☶"},"坤":{"bits":"000","nature":"地","element":"土","en":"Earth","attr":"顺","fuxi":8,"symbol":"☷"}},"palaceOrder":["乾","坎","艮","震","巽","离","坤","兑"],"rankNames":["本宫","一世","二世","三世","四世","五世","游魂","归魂"],"hexagrams":[{"num":1,"name":"乾","full":"乾为天","pinyin":"Qián","en":"The Creative","upper":"乾","lower":"乾","bits":"111111","unicode":"䷀","section":"上经","yangCount":6,"guaci":"元，亨，利，贞。","daxiang":"天行健，君子以自强不息。","summary":"纯阳刚健，生生不息，潜修待时，飞龙在天而戒亢满。","lines":["潜龙，勿用。","见龙在田，利见大人。","君子终日乾乾，夕惕若，厉无咎。","或跃在渊，无咎。","飞龙在天，利见大人。","亢龙，有悔。"],"cuo":2,"zong":1,"hu":1,"zhi":[44,13,10,9,14,43],"palace":"乾","palaceIdx":0,"element":"金","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":2,"name":"坤","full":"坤为地","pinyin":"Kūn","en":"The Receptive","upper":"坤","lower":"坤","bits":"000000","unicode":"䷁","section":"上经","yangCount":0,"guaci":"元，亨，利牝马之贞。君子有攸往，先迷后得主，利。西南得朋，东北丧朋。安贞，吉。","daxiang":"地势坤，君子以厚德载物。","summary":"纯阴柔顺，厚载万物，顺承天道，守正含章而戒争先。","lines":["履霜，坚冰至。","直，方，大，不习无不利。","含章可贞。或从王事，无成有终。","括囊，无咎无誉。","黄裳，元吉。","龙战于野，其血玄黄。"],"cuo":1,"zong":2,"hu":2,"zhi":[24,7,15,16,8,23],"palace":"坤","palaceIdx":6,"element":"土","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":3,"name":"屯","full":"水雷屯","pinyin":"Zhūn","en":"Difficulty at the Beginning","upper":"坎","lower":"震","bits":"100010","unicode":"䷂","section":"上经","yangCount":2,"guaci":"元，亨，利，贞。勿用有攸往，利建侯。","daxiang":"云雷，屯；君子以经纶。","summary":"草木初生，始动遇险，宜立基建侯、经纶筹谋，不可轻进。","lines":["磐桓，利居贞，利建侯。","屯如邅如，乘马班如。匪寇婚媾，女子贞不字，十年乃字。","即鹿无虞，惟入于林中，君子几不如舍，往吝。","乘马班如，求婚媾，往吉，无不利。","屯其膏，小贞吉，大贞凶。","乘马班如，泣血涟如。"],"cuo":50,"zong":4,"hu":23,"zhi":[8,60,63,17,24,42],"palace":"坎","palaceIdx":1,"element":"水","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":4,"name":"蒙","full":"山水蒙","pinyin":"Méng","en":"Youthful Folly","upper":"艮","lower":"坎","bits":"010001","unicode":"䷃","section":"上经","yangCount":2,"guaci":"亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。","daxiang":"山下出泉，蒙；君子以果行育德。","summary":"蒙昧初启，山下出泉，以诚求学、以正养蒙，果行育德。","lines":["发蒙，利用刑人，用说桎梏，以往吝。","包蒙吉，纳妇吉，子克家。","勿用取女，见金夫，不有躬，无攸利。","困蒙，吝。","童蒙，吉。","击蒙，不利为寇，利御寇。"],"cuo":49,"zong":3,"hu":24,"zhi":[41,23,18,64,59,7],"palace":"离","palaceIdx":5,"element":"火","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":5,"name":"需","full":"水天需","pinyin":"Xū","en":"Waiting","upper":"坎","lower":"乾","bits":"111010","unicode":"䷄","section":"上经","yangCount":4,"guaci":"有孚，光亨，贞吉。利涉大川。","daxiang":"云上于天，需；君子以饮食宴乐。","summary":"险在前而刚健不陷，守信待时，蓄力以待时机成熟。","lines":["需于郊，利用恒，无咎。","需于沙，小有言，终吉。","需于泥，致寇至。","需于血，出自穴。","需于酒食，贞吉。","入于穴，有不速之客三人来，敬之终吉。"],"cuo":35,"zong":6,"hu":38,"zhi":[48,63,60,43,11,9],"palace":"坤","palaceIdx":6,"element":"土","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":6,"name":"讼","full":"天水讼","pinyin":"Sòng","en":"Conflict","upper":"乾","lower":"坎","bits":"010111","unicode":"䷅","section":"上经","yangCount":4,"guaci":"有孚，窒惕，中吉，终凶。利见大人，不利涉大川。","daxiang":"天与水违行，讼；君子以作事谋始。","summary":"天水违行而生争讼，宜谋始慎断、得中而止，不可终讼。","lines":["不永所事，小有言，终吉。","不克讼，归而逋，其邑人三百户，无眚。","食旧德，贞厉，终吉。或从王事，无成。","不克讼，复即命，渝安贞，吉。","讼，元吉。","或锡之鞶带，终朝三褫之。"],"cuo":36,"zong":5,"hu":37,"zhi":[10,12,44,59,64,47],"palace":"离","palaceIdx":5,"element":"火","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":7,"name":"师","full":"地水师","pinyin":"Shī","en":"The Army","upper":"坤","lower":"坎","bits":"010000","unicode":"䷆","section":"上经","yangCount":1,"guaci":"贞，丈人吉，无咎。","daxiang":"地中有水，师；君子以容民畜众。","summary":"统众行师，以正为本，任德高望重之丈人，容民畜众。","lines":["师出以律，否臧凶。","在师中，吉无咎，王三锡命。","师或舆尸，凶。","师左次，无咎。","田有禽，利执言，无咎。长子帅师，弟子舆尸，贞凶。","大君有命，开国承家，小人勿用。"],"cuo":13,"zong":8,"hu":24,"zhi":[19,2,46,40,29,4],"palace":"坎","palaceIdx":1,"element":"水","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":8,"name":"比","full":"水地比","pinyin":"Bǐ","en":"Holding Together","upper":"坎","lower":"坤","bits":"000010","unicode":"䷇","section":"上经","yangCount":1,"guaci":"吉。原筮元永贞，无咎。不宁方来，后夫凶。","daxiang":"地上有水，比；先王以建万国，亲诸侯。","summary":"水行地上，亲辅比合，以元永贞之心团结众人，莫失先机。","lines":["有孚比之，无咎。有孚盈缶，终来有他吉。","比之自内，贞吉。","比之匪人。","外比之，贞吉。","显比，王用三驱，失前禽。邑人不诫，吉。","比之无首，凶。"],"cuo":14,"zong":7,"hu":23,"zhi":[3,29,39,45,2,20],"palace":"坤","palaceIdx":6,"element":"土","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":9,"name":"小畜","full":"风天小畜","pinyin":"Xiǎo Xù","en":"Small Taming","upper":"巽","lower":"乾","bits":"111011","unicode":"䷈","section":"上经","yangCount":5,"guaci":"亨。密云不雨，自我西郊。","daxiang":"风行天上，小畜；君子以懿文德。","summary":"以柔蓄刚，积蓄尚浅，如密云未雨，宜修养文德、渐积力量。","lines":["复自道，何其咎，吉。","牵复，吉。","舆说辐，夫妻反目。","有孚，血去惕出，无咎。","有孚挛如，富以其邻。","既雨既处，尚德载，妇贞厉。月几望，君子征凶。"],"cuo":16,"zong":10,"hu":38,"zhi":[57,37,61,1,26,5],"palace":"巽","palaceIdx":4,"element":"木","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":10,"name":"履","full":"天泽履","pinyin":"Lǚ","en":"Treading","upper":"乾","lower":"兑","bits":"110111","unicode":"䷉","section":"上经","yangCount":5,"guaci":"履虎尾，不咥人，亨。","daxiang":"上天下泽，履；君子以辨上下，定民志。","summary":"礼法践行，如履虎尾而以和悦处之，辨上下、定民志则亨通。","lines":["素履，往无咎。","履道坦坦，幽人贞吉。","眇能视，跛能履，履虎尾，咥人，凶。武人为于大君。","履虎尾，愬愬，终吉。","夬履，贞厉。","视履考祥，其旋元吉。"],"cuo":15,"zong":9,"hu":37,"zhi":[6,25,1,61,38,58],"palace":"艮","palaceIdx":2,"element":"土","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":11,"name":"泰","full":"地天泰","pinyin":"Tài","en":"Peace","upper":"坤","lower":"乾","bits":"111000","unicode":"䷊","section":"上经","yangCount":3,"guaci":"小往大来，吉亨。","daxiang":"天地交，泰；后以财成天地之道，辅相天地之宜，以左右民。","summary":"天地交泰，上下志同，小往大来，盛时尤须居安思危。","lines":["拔茅茹，以其汇，征吉。","包荒，用冯河，不遐遗，朋亡，得尚于中行。","无平不陂，无往不复，艰贞无咎。勿恤其孚，于食有福。","翩翩，不富以其邻，不戒以孚。","帝乙归妹，以祉元吉。","城复于隍，勿用师。自邑告命，贞吝。"],"cuo":12,"zong":12,"hu":54,"zhi":[46,36,19,34,5,26],"palace":"坤","palaceIdx":6,"element":"土","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":12,"name":"否","full":"天地否","pinyin":"Pǐ","en":"Standstill","upper":"乾","lower":"坤","bits":"000111","unicode":"䷋","section":"上经","yangCount":3,"guaci":"否之匪人，不利君子贞，大往小来。","daxiang":"天地不交，否；君子以俭德辟难，不可荣以禄。","summary":"天地不交，闭塞不通，君子俭德辟难、守正待时，终将否极泰来。","lines":["拔茅茹，以其汇，贞吉亨。","包承，小人吉，大人否，亨。","包羞。","有命无咎，畴离祉。","休否，大人吉。其亡其亡，系于苞桑。","倾否，先否后喜。"],"cuo":11,"zong":11,"hu":53,"zhi":[25,6,33,20,35,45],"palace":"乾","palaceIdx":0,"element":"金","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":13,"name":"同人","full":"天火同人","pinyin":"Tóng Rén","en":"Fellowship","upper":"乾","lower":"离","bits":"101111","unicode":"䷌","section":"上经","yangCount":5,"guaci":"同人于野，亨。利涉大川，利君子贞。","daxiang":"天与火，同人；君子以类族辨物。","summary":"宽广同心，同人于野而无私蔽，类族辨物，合众力以涉大川。","lines":["同人于门，无咎。","同人于宗，吝。","伏戎于莽，升其高陵，三岁不兴。","乘其墉，弗克攻，吉。","同人，先号咷而后笑，大师克相遇。","同人于郊，无悔。"],"cuo":7,"zong":14,"hu":44,"zhi":[33,1,25,37,30,49],"palace":"离","palaceIdx":5,"element":"火","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":14,"name":"大有","full":"火天大有","pinyin":"Dà Yǒu","en":"Great Possession","upper":"离","lower":"乾","bits":"111101","unicode":"䷍","section":"上经","yangCount":5,"guaci":"元亨。","daxiang":"火在天上，大有；君子以遏恶扬善，顺天休命。","summary":"火耀中天，万物丰饶，以谦明居大有，遏恶扬善、顺天休命。","lines":["无交害，匪咎，艰则无咎。","大车以载，有攸往，无咎。","公用亨于天子，小人弗克。","匪其彭，无咎。","厥孚交如，威如，吉。","自天佑之，吉无不利。"],"cuo":8,"zong":13,"hu":43,"zhi":[50,30,38,26,1,34],"palace":"乾","palaceIdx":0,"element":"金","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":15,"name":"谦","full":"地山谦","pinyin":"Qiān","en":"Modesty","upper":"坤","lower":"艮","bits":"001000","unicode":"䷎","section":"上经","yangCount":1,"guaci":"亨，君子有终。","daxiang":"地中有山，谦；君子以裒多益寡，称物平施。","summary":"内高外卑，地中有山，六爻皆吉，裒多益寡、谦尊而光。","lines":["谦谦君子，用涉大川，吉。","鸣谦，贞吉。","劳谦，君子有终，吉。","无不利，撝谦。","不富以其邻，利用侵伐，无不利。","鸣谦，利用行师，征邑国。"],"cuo":10,"zong":16,"hu":40,"zhi":[36,46,2,62,39,52],"palace":"兑","palaceIdx":7,"element":"金","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":16,"name":"豫","full":"雷地豫","pinyin":"Yù","en":"Enthusiasm","upper":"震","lower":"坤","bits":"000100","unicode":"䷏","section":"上经","yangCount":1,"guaci":"利建侯行师。","daxiang":"雷出地奋，豫；先王以作乐崇德，殷荐之上帝，以配祖考。","summary":"雷动于地，顺动和乐，作乐崇德、未雨绸缪，戒溺于逸豫。","lines":["鸣豫，凶。","介于石，不终日，贞吉。","盱豫，悔；迟有悔。","由豫，大有得。勿疑，朋盍簪。","贞疾，恒不死。","冥豫，成有渝，无咎。"],"cuo":9,"zong":15,"hu":39,"zhi":[51,40,62,2,45,35],"palace":"震","palaceIdx":3,"element":"木","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":17,"name":"随","full":"泽雷随","pinyin":"Suí","en":"Following","upper":"兑","lower":"震","bits":"100110","unicode":"䷐","section":"上经","yangCount":3,"guaci":"元，亨，利，贞，无咎。","daxiang":"泽中有雷，随；君子以向晦入宴息。","summary":"顺时而随，动而悦服，随时变通而不失其正，劳逸有节。","lines":["官有渝，贞吉。出门交有功。","系小子，失丈夫。","系丈夫，失小子。随有求得，利居贞。","随有获，贞凶。有孚在道，以明，何咎。","孚于嘉，吉。","拘系之，乃从维之，王用亨于西山。"],"cuo":18,"zong":18,"hu":53,"zhi":[45,58,49,3,51,25],"palace":"震","palaceIdx":3,"element":"木","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":18,"name":"蛊","full":"山风蛊","pinyin":"Gǔ","en":"Work on the Decayed","upper":"艮","lower":"巽","bits":"011001","unicode":"䷑","section":"上经","yangCount":3,"guaci":"元亨，利涉大川。先甲三日，后甲三日。","daxiang":"山下有风，蛊；君子以振民育德。","summary":"器久生蠹，积弊当革，审始虑终（先甲后甲），振民育德以兴新。","lines":["干父之蛊，有子，考无咎，厉终吉。","干母之蛊，不可贞。","干父之蛊，小有悔，无大咎。","裕父之蛊，往见吝。","干父之蛊，用誉。","不事王侯，高尚其事。"],"cuo":17,"zong":17,"hu":54,"zhi":[26,52,4,50,57,46],"palace":"巽","palaceIdx":4,"element":"木","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":19,"name":"临","full":"地泽临","pinyin":"Lín","en":"Approach","upper":"坤","lower":"兑","bits":"110000","unicode":"䷒","section":"上经","yangCount":2,"guaci":"元，亨，利，贞。至于八月有凶。","daxiang":"泽上有地，临；君子以教思无穷，容保民无疆。","summary":"阳气渐长，以大临小，教思无穷、容保万民，然盛极须防消长。","lines":["咸临，贞吉。","咸临，吉，无不利。","甘临，无攸利。既忧之，无咎。","至临，无咎。","知临，大君之宜，吉。","敦临，吉，无咎。"],"cuo":33,"zong":20,"hu":24,"zhi":[7,24,11,54,60,41],"palace":"坤","palaceIdx":6,"element":"土","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":20,"name":"观","full":"风地观","pinyin":"Guān","en":"Contemplation","upper":"巽","lower":"坤","bits":"000011","unicode":"䷓","section":"上经","yangCount":2,"guaci":"盥而不荐，有孚颙若。","daxiang":"风行地上，观；先王以省方观民设教。","summary":"风行地上，仰观俯察，以诚敬立表率，省方观民而设教。","lines":["童观，小人无咎，君子吝。","窥观，利女贞。","观我生，进退。","观国之光，利用宾于王。","观我生，君子无咎。","观其生，君子无咎。"],"cuo":34,"zong":19,"hu":23,"zhi":[42,59,53,12,23,8],"palace":"乾","palaceIdx":0,"element":"金","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":21,"name":"噬嗑","full":"火雷噬嗑","pinyin":"Shì Kè","en":"Biting Through","upper":"离","lower":"震","bits":"100101","unicode":"䷔","section":"上经","yangCount":3,"guaci":"亨，利用狱。","daxiang":"雷电，噬嗑；先王以明罚敕法。","summary":"颐中有物，必啮合而后通，如雷电交作，明罚敕法以除梗阻。","lines":["屦校灭趾，无咎。","噬肤灭鼻，无咎。","噬腊肉，遇毒，小吝，无咎。","噬干胏，得金矢，利艰贞，吉。","噬干肉，得黄金，贞厉，无咎。","何校灭耳，凶。"],"cuo":48,"zong":22,"hu":39,"zhi":[35,38,30,27,25,51],"palace":"巽","palaceIdx":4,"element":"木","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":22,"name":"贲","full":"山火贲","pinyin":"Bì","en":"Grace","upper":"艮","lower":"离","bits":"101001","unicode":"䷕","section":"上经","yangCount":3,"guaci":"亨，小利有攸往。","daxiang":"山下有火，贲；君子以明庶政，无敢折狱。","summary":"山下有火，文饰辉映，质文相宜而以白贲返朴为归。","lines":["贲其趾，舍车而徒。","贲其须。","贲如濡如，永贞吉。","贲如皤如，白马翰如，匪寇婚媾。","贲于丘园，束帛戋戋，吝，终吉。","白贲，无咎。"],"cuo":47,"zong":21,"hu":40,"zhi":[52,26,27,30,37,36],"palace":"艮","palaceIdx":2,"element":"土","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":23,"name":"剥","full":"山地剥","pinyin":"Bō","en":"Splitting Apart","upper":"艮","lower":"坤","bits":"000001","unicode":"䷖","section":"上经","yangCount":1,"guaci":"不利有攸往。","daxiang":"山附于地，剥；上以厚下安宅。","summary":"群阴剥阳，仅余硕果，宜顺止静守、厚下安宅，待剥极而复。","lines":["剥床以足，蔑贞凶。","剥床以辨，蔑贞凶。","剥之，无咎。","剥床以肤，凶。","贯鱼以宫人宠，无不利。","硕果不食，君子得舆，小人剥庐。"],"cuo":43,"zong":24,"hu":2,"zhi":[27,4,52,35,20,2],"palace":"乾","palaceIdx":0,"element":"金","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":24,"name":"复","full":"地雷复","pinyin":"Fù","en":"Return","upper":"坤","lower":"震","bits":"100000","unicode":"䷗","section":"上经","yangCount":1,"guaci":"亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。","daxiang":"雷在地中，复；先王以至日闭关，商旅不行，后不省方。","summary":"一阳来复，冬至生机初动，七日来复，宜静养微阳、改过迁善。","lines":["不远复，无祗悔，元吉。","休复，吉。","频复，厉无咎。","中行独复。","敦复，无悔。","迷复，凶，有灾眚。用行师，终有大败，以其国君凶，至于十年不克征。"],"cuo":44,"zong":23,"hu":2,"zhi":[2,19,36,51,3,27],"palace":"坤","palaceIdx":6,"element":"土","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":25,"name":"无妄","full":"天雷无妄","pinyin":"Wú Wàng","en":"Innocence","upper":"乾","lower":"震","bits":"100111","unicode":"䷘","section":"上经","yangCount":4,"guaci":"元，亨，利，贞。其匪正有眚，不利有攸往。","daxiang":"天下雷行，物与无妄；先王以茂对时育万物。","summary":"顺天而动，真诚无妄，守正则亨，稍涉私妄即生灾眚。","lines":["无妄，往吉。","不耕获，不菑畲，则利有攸往。","无妄之灾，或系之牛，行人之得，邑人之灾。","可贞，无咎。","无妄之疾，勿药有喜。","无妄，行有眚，无攸利。"],"cuo":46,"zong":26,"hu":53,"zhi":[12,10,13,42,21,17],"palace":"巽","palaceIdx":4,"element":"木","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":26,"name":"大畜","full":"山天大畜","pinyin":"Dà Xù","en":"Great Taming","upper":"艮","lower":"乾","bits":"111001","unicode":"䷙","section":"上经","yangCount":4,"guaci":"利贞，不家食吉，利涉大川。","daxiang":"天在山中，大畜；君子以多识前言往行，以畜其德。","summary":"天在山中，厚积博蓄，多识前言往行以养大德，蓄极则通。","lines":["有厉，利已。","舆说輹。","良马逐，利艰贞。曰闲舆卫，利有攸往。","童牛之牿，元吉。","豮豕之牙，吉。","何天之衢，亨。"],"cuo":45,"zong":25,"hu":54,"zhi":[18,22,41,14,9,11],"palace":"艮","palaceIdx":2,"element":"土","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":27,"name":"颐","full":"山雷颐","pinyin":"Yí","en":"Nourishment","upper":"艮","lower":"震","bits":"100001","unicode":"䷚","section":"上经","yangCount":2,"guaci":"贞吉。观颐，自求口实。","daxiang":"山下有雷，颐；君子以慎言语，节饮食。","summary":"上止下动如颐口，养正为吉，慎言语、节饮食，自食其力。","lines":["舍尔灵龟，观我朵颐，凶。","颠颐，拂经，于丘颐，征凶。","拂颐，贞凶，十年勿用，无攸利。","颠颐，吉，虎视眈眈，其欲逐逐，无咎。","拂经，居贞吉，不可涉大川。","由颐，厉吉，利涉大川。"],"cuo":28,"zong":27,"hu":2,"zhi":[23,41,22,21,42,24],"palace":"巽","palaceIdx":4,"element":"木","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":28,"name":"大过","full":"泽风大过","pinyin":"Dà Guò","en":"Preponderance of the Great","upper":"兑","lower":"巽","bits":"011110","unicode":"䷛","section":"上经","yangCount":4,"guaci":"栋桡，利有攸往，亨。","daxiang":"泽灭木，大过；君子以独立不惧，遁世无闷。","summary":"阳过本末弱，如栋梁承重而曲，当以非凡魄力独立不惧、力挽狂澜。","lines":["藉用白茅，无咎。","枯杨生稊，老夫得其女妻，无不利。","栋桡，凶。","栋隆，吉；有它吝。","枯杨生华，老妇得其士夫，无咎无誉。","过涉灭顶，凶，无咎。"],"cuo":27,"zong":28,"hu":1,"zhi":[43,31,47,48,32,44],"palace":"震","palaceIdx":3,"element":"木","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":29,"name":"坎","full":"坎为水","pinyin":"Kǎn","en":"The Abysmal","upper":"坎","lower":"坎","bits":"010010","unicode":"䷜","section":"上经","yangCount":2,"guaci":"习坎，有孚，维心亨，行有尚。","daxiang":"水洊至，习坎；君子以常德行，习教事。","summary":"重险相连，水流不盈，唯以诚信维心、常修德行，方能出险。","lines":["习坎，入于坎窞，凶。","坎有险，求小得。","来之坎坎，险且枕，入于坎窞，勿用。","樽酒簋贰，用缶，纳约自牖，终无咎。","坎不盈，祗既平，无咎。","系用徽纆，置于丛棘，三岁不得，凶。"],"cuo":30,"zong":29,"hu":27,"zhi":[60,8,48,47,7,59],"palace":"坎","palaceIdx":1,"element":"水","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":30,"name":"离","full":"离为火","pinyin":"Lí","en":"The Clinging","upper":"离","lower":"离","bits":"101101","unicode":"䷝","section":"上经","yangCount":4,"guaci":"利贞，亨。畜牝牛，吉。","daxiang":"明两作，离；大人以继明照于四方。","summary":"重明丽正，柔顺中正，如日月丽天、继明照于四方。","lines":["履错然，敬之无咎。","黄离，元吉。","日昃之离，不鼓缶而歌，则大耋之嗟，凶。","突如其来如，焚如，死如，弃如。","出涕沱若，戚嗟若，吉。","王用出征，有嘉折首，获匪其丑，无咎。"],"cuo":29,"zong":30,"hu":28,"zhi":[56,14,21,22,13,55],"palace":"离","palaceIdx":5,"element":"火","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":31,"name":"咸","full":"泽山咸","pinyin":"Xián","en":"Influence","upper":"兑","lower":"艮","bits":"001110","unicode":"䷞","section":"下经","yangCount":3,"guaci":"亨，利贞，取女吉。","daxiang":"山上有泽，咸；君子以虚受人。","summary":"下经之首，少男少女相感，无心之感最为至诚，以虚受人。","lines":["咸其拇。","咸其腓，凶，居吉。","咸其股，执其随，往吝。","贞吉悔亡，憧憧往来，朋从尔思。","咸其脢，无悔。","咸其辅、颊、舌。"],"cuo":41,"zong":32,"hu":44,"zhi":[49,28,45,39,62,33],"palace":"兑","palaceIdx":7,"element":"金","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":32,"name":"恒","full":"雷风恒","pinyin":"Héng","en":"Duration","upper":"震","lower":"巽","bits":"011100","unicode":"䷟","section":"下经","yangCount":3,"guaci":"亨，无咎，利贞，利有攸往。","daxiang":"雷风，恒；君子以立不易方。","summary":"雷风相与，持久常道，守正立不易方，而又随时变易以恒久。","lines":["浚恒，贞凶，无攸利。","悔亡。","不恒其德，或承之羞，贞吝。","田无禽。","恒其德，贞，妇人吉，夫子凶。","振恒，凶。"],"cuo":42,"zong":31,"hu":43,"zhi":[34,62,40,46,28,50],"palace":"震","palaceIdx":3,"element":"木","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":33,"name":"遁","full":"天山遁","pinyin":"Dùn","en":"Retreat","upper":"乾","lower":"艮","bits":"001111","unicode":"䷠","section":"下经","yangCount":4,"guaci":"亨，小利贞。","daxiang":"天下有山，遁；君子以远小人，不恶而严。","summary":"阴渐浸长，知机而退，以退为进，远小人而不恶而严。","lines":["遁尾，厉，勿用有攸往。","执之用黄牛之革，莫之胜说。","系遁，有疾厉，畜臣妾吉。","好遁，君子吉，小人否。","嘉遁，贞吉。","肥遁，无不利。"],"cuo":19,"zong":34,"hu":44,"zhi":[13,44,12,53,56,31],"palace":"乾","palaceIdx":0,"element":"金","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":34,"name":"大壮","full":"雷天大壮","pinyin":"Dà Zhuàng","en":"Great Power","upper":"震","lower":"乾","bits":"111100","unicode":"䷡","section":"下经","yangCount":4,"guaci":"利贞。","daxiang":"雷在天上，大壮；君子以非礼弗履。","summary":"四阳壮盛，声势浩大，壮不可恃，非礼弗履、以正节刚则吉。","lines":["壮于趾，征凶，有孚。","贞吉。","小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。","贞吉悔亡，藩决不羸，壮于大舆之輹。","丧羊于易，无悔。","羝羊触藩，不能退，不能遂，无攸利，艰则吉。"],"cuo":20,"zong":33,"hu":43,"zhi":[32,55,54,11,43,14],"palace":"坤","palaceIdx":6,"element":"土","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":35,"name":"晋","full":"火地晋","pinyin":"Jìn","en":"Progress","upper":"离","lower":"坤","bits":"000101","unicode":"䷢","section":"下经","yangCount":2,"guaci":"康侯用锡马蕃庶，昼日三接。","daxiang":"明出地上，晋；君子以自昭明德。","summary":"日出地上，光明进升，顺而丽明，自昭明德而受赏拔。","lines":["晋如摧如，贞吉。罔孚，裕无咎。","晋如愁如，贞吉。受兹介福，于其王母。","众允，悔亡。","晋如鼫鼠，贞厉。","悔亡，失得勿恤，往吉，无不利。","晋其角，维用伐邑，厉吉无咎，贞吝。"],"cuo":5,"zong":36,"hu":39,"zhi":[21,64,56,23,12,16],"palace":"乾","palaceIdx":0,"element":"金","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":36,"name":"明夷","full":"地火明夷","pinyin":"Míng Yí","en":"Darkening of the Light","upper":"坤","lower":"离","bits":"101000","unicode":"䷣","section":"下经","yangCount":2,"guaci":"利艰贞。","daxiang":"明入地中，明夷；君子以莅众，用晦而明。","summary":"日入地中，光明受创，处暗世当内文明而外柔顺，用晦而明。","lines":["明夷于飞，垂其翼。君子于行，三日不食，有攸往，主人有言。","明夷，夷于左股，用拯马壮，吉。","明夷于南狩，得其大首，不可疾贞。","入于左腹，获明夷之心，于出门庭。","箕子之明夷，利贞。","不明晦，初登于天，后入于地。"],"cuo":6,"zong":35,"hu":40,"zhi":[15,11,24,55,63,22],"palace":"坎","palaceIdx":1,"element":"水","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":37,"name":"家人","full":"风火家人","pinyin":"Jiā Rén","en":"The Family","upper":"巽","lower":"离","bits":"101011","unicode":"䷤","section":"下经","yangCount":4,"guaci":"利女贞。","daxiang":"风自火出，家人；君子以言有物，而行有恒。","summary":"风自火出，由内及外，正家而天下定，言有物、行有恒。","lines":["闲有家，悔亡。","无攸遂，在中馈，贞吉。","家人嗃嗃，悔厉吉；妇子嘻嘻，终吝。","富家，大吉。","王假有家，勿恤，吉。","有孚威如，终吉。"],"cuo":40,"zong":38,"hu":64,"zhi":[53,9,42,13,22,63],"palace":"巽","palaceIdx":4,"element":"木","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":38,"name":"睽","full":"火泽睽","pinyin":"Kuí","en":"Opposition","upper":"离","lower":"兑","bits":"110101","unicode":"䷥","section":"下经","yangCount":4,"guaci":"小事吉。","daxiang":"上火下泽，睽；君子以同而异。","summary":"火炎上、泽润下，乖违相异，宜求同存异、化解猜疑以合通。","lines":["悔亡，丧马勿逐，自复；见恶人，无咎。","遇主于巷，无咎。","见舆曳，其牛掣，其人天且劓，无初有终。","睽孤，遇元夫，交孚，厉无咎。","悔亡，厥宗噬肤，往何咎。","睽孤，见豕负涂，载鬼一车，先张之弧，后说之弧，匪寇婚媾，往遇雨则吉。"],"cuo":39,"zong":37,"hu":63,"zhi":[64,21,14,41,10,54],"palace":"艮","palaceIdx":2,"element":"土","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":39,"name":"蹇","full":"水山蹇","pinyin":"Jiǎn","en":"Obstruction","upper":"坎","lower":"艮","bits":"001010","unicode":"䷦","section":"下经","yangCount":2,"guaci":"利西南，不利东北；利见大人，贞吉。","daxiang":"山上有水，蹇；君子以反身修德。","summary":"前险后止，步履维艰，见险能止为智，宜反身修德、求助贤明。","lines":["往蹇，来誉。","王臣蹇蹇，匪躬之故。","往蹇，来反。","往蹇，来连。","大蹇，朋来。","往蹇，来硕，吉，利见大人。"],"cuo":38,"zong":40,"hu":64,"zhi":[63,48,8,31,15,53],"palace":"兑","palaceIdx":7,"element":"金","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":40,"name":"解","full":"雷水解","pinyin":"Xiè","en":"Deliverance","upper":"震","lower":"坎","bits":"010100","unicode":"䷧","section":"下经","yangCount":2,"guaci":"利西南，无所往，其来复吉。有攸往，夙吉。","daxiang":"雷雨作，解；君子以赦过宥罪。","summary":"雷雨交作，险难舒解，宜宽仁赦过、及早行动以复常轨。","lines":["无咎。","田获三狐，得黄矢，贞吉。","负且乘，致寇至，贞吝。","解而拇，朋至斯孚。","君子维有解，吉，有孚于小人。","公用射隼于高墉之上，获之，无不利。"],"cuo":37,"zong":39,"hu":63,"zhi":[54,16,32,7,47,64],"palace":"震","palaceIdx":3,"element":"木","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":41,"name":"损","full":"山泽损","pinyin":"Sǔn","en":"Decrease","upper":"艮","lower":"兑","bits":"110001","unicode":"䷨","section":"下经","yangCount":3,"guaci":"有孚，元吉，无咎，可贞，利有攸往。曷之用，二簋可用享。","daxiang":"山下有泽，损；君子以惩忿窒欲。","summary":"损下益上，贵在诚信得时，修身以惩忿窒欲为要，简朴亦可致敬。","lines":["已事遄往，无咎，酌损之。","利贞，征凶，弗损益之。","三人行，则损一人；一人行，则得其友。","损其疾，使遄有喜，无咎。","或益之十朋之龟，弗克违，元吉。","弗损益之，无咎，贞吉，利有攸往，得臣无家。"],"cuo":31,"zong":42,"hu":24,"zhi":[4,27,26,38,61,19],"palace":"艮","palaceIdx":2,"element":"土","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":42,"name":"益","full":"风雷益","pinyin":"Yì","en":"Increase","upper":"巽","lower":"震","bits":"100011","unicode":"䷩","section":"下经","yangCount":3,"guaci":"利有攸往，利涉大川。","daxiang":"风雷，益；君子以见善则迁，有过则改。","summary":"损上益下，民说无疆，风雷相助，君子见善则迁、有过则改。","lines":["利用为大作，元吉，无咎。","或益之十朋之龟，弗克违，永贞吉。王用享于帝，吉。","益之用凶事，无咎。有孚中行，告公用圭。","中行，告公从，利用为依迁国。","有孚惠心，勿问元吉，有孚惠我德。","莫益之，或击之，立心勿恒，凶。"],"cuo":32,"zong":41,"hu":23,"zhi":[20,61,37,25,27,3],"palace":"巽","palaceIdx":4,"element":"木","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":43,"name":"夬","full":"泽天夬","pinyin":"Guài","en":"Breakthrough","upper":"兑","lower":"乾","bits":"111110","unicode":"䷪","section":"下经","yangCount":5,"guaci":"扬于王庭，孚号，有厉，告自邑，不利即戎，利有攸往。","daxiang":"泽上于天，夬；君子以施禄及下，居德则忌。","summary":"五阳决一阴，公开声讨而不轻用武力，戒骄躁，施禄及下。","lines":["壮于前趾，往不胜为咎。","惕号，莫夜有戎，勿恤。","壮于頄，有凶。君子夬夬，独行遇雨，若濡有愠，无咎。","臀无肤，其行次且。牵羊悔亡，闻言不信。","苋陆夬夬，中行无咎。","无号，终有凶。"],"cuo":23,"zong":44,"hu":1,"zhi":[28,49,58,5,34,1],"palace":"坤","palaceIdx":6,"element":"土","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":44,"name":"姤","full":"天风姤","pinyin":"Gòu","en":"Coming to Meet","upper":"乾","lower":"巽","bits":"011111","unicode":"䷫","section":"下经","yangCount":5,"guaci":"女壮，勿用取女。","daxiang":"天下有风，姤；后以施命诰四方。","summary":"一阴初生于五阳之下，不期而遇，须防微杜渐、施命诰四方。","lines":["系于金柅，贞吉，有攸往，见凶，羸豕孚蹢躅。","包有鱼，无咎，不利宾。","臀无肤，其行次且，厉，无大咎。","包无鱼，起凶。","以杞包瓜，含章，有陨自天。","姤其角，吝，无咎。"],"cuo":24,"zong":43,"hu":1,"zhi":[1,33,6,57,50,28],"palace":"乾","palaceIdx":0,"element":"金","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":45,"name":"萃","full":"泽地萃","pinyin":"Cuì","en":"Gathering Together","upper":"兑","lower":"坤","bits":"000110","unicode":"䷬","section":"下经","yangCount":2,"guaci":"亨。王假有庙，利见大人，亨，利贞。用大牲吉，利有攸往。","daxiang":"泽上于地，萃；君子以除戎器，戒不虞。","summary":"泽聚于地，人心凝聚，聚众必立核心、严戒备，除戎器以戒不虞。","lines":["有孚不终，乃乱乃萃，若号，一握为笑，勿恤，往无咎。","引吉，无咎，孚乃利用禴。","萃如嗟如，无攸利，往无咎，小吝。","大吉，无咎。","萃有位，无咎。匪孚，元永贞，悔亡。","赍咨涕洟，无咎。"],"cuo":26,"zong":46,"hu":53,"zhi":[17,47,31,8,16,12],"palace":"兑","palaceIdx":7,"element":"金","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":46,"name":"升","full":"地风升","pinyin":"Shēng","en":"Pushing Upward","upper":"坤","lower":"巽","bits":"011000","unicode":"䷭","section":"下经","yangCount":2,"guaci":"元亨，用见大人，勿恤，南征吉。","daxiang":"地中生木，升；君子以顺德，积小以高大。","summary":"地中生木，柔顺渐进，顺德积小以高大，循序上升则亨通。","lines":["允升，大吉。","孚乃利用禴，无咎。","升虚邑。","王用亨于岐山，吉，无咎。","贞吉，升阶。","冥升，利于不息之贞。"],"cuo":25,"zong":45,"hu":54,"zhi":[11,15,7,32,48,18],"palace":"震","palaceIdx":3,"element":"木","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":47,"name":"困","full":"泽水困","pinyin":"Kùn","en":"Oppression","upper":"兑","lower":"坎","bits":"010110","unicode":"䷮","section":"下经","yangCount":3,"guaci":"亨，贞，大人吉，无咎，有言不信。","daxiang":"泽无水，困；君子以致命遂志。","summary":"泽水漏竭，穷困窘迫，唯大人守正不屈、致命遂志，方能困而不失其亨。","lines":["臀困于株木，入于幽谷，三岁不觌。","困于酒食，朱绂方来，利用享祀，征凶，无咎。","困于石，据于蒺藜，入于其宫，不见其妻，凶。","来徐徐，困于金车，吝，有终。","劓刖，困于赤绂，乃徐有说，利用祭祀。","困于葛藟，于臲卼，曰动悔。有悔，征吉。"],"cuo":22,"zong":48,"hu":37,"zhi":[58,45,28,29,40,6],"palace":"兑","palaceIdx":7,"element":"金","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":48,"name":"井","full":"水风井","pinyin":"Jǐng","en":"The Well","upper":"坎","lower":"巽","bits":"011010","unicode":"䷯","section":"下经","yangCount":3,"guaci":"改邑不改井，无丧无得，往来井井。汔至，亦未繘井，羸其瓶，凶。","daxiang":"木上有水，井；君子以劳民劝相。","summary":"改邑不改井，源泉常在，泽及众民，唯须修治不辍、功成于终。","lines":["井泥不食，旧井无禽。","井谷射鲋，瓮敝漏。","井渫不食，为我心恻，可用汲，王明，并受其福。","井甃，无咎。","井冽，寒泉食。","井收勿幕，有孚元吉。"],"cuo":21,"zong":47,"hu":38,"zhi":[5,39,29,28,46,57],"palace":"震","palaceIdx":3,"element":"木","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":49,"name":"革","full":"泽火革","pinyin":"Gé","en":"Revolution","upper":"兑","lower":"离","bits":"101110","unicode":"䷰","section":"下经","yangCount":4,"guaci":"巳日乃孚，元亨，利贞，悔亡。","daxiang":"泽中有火，革；君子以治历明时。","summary":"水火相息，革故鼎新，顺天应人、审时取信而后变革，悔亡元亨。","lines":["巩用黄牛之革。","巳日乃革之，征吉，无咎。","征凶，贞厉。革言三就，有孚。","悔亡，有孚改命，吉。","大人虎变，未占有孚。","君子豹变，小人革面，征凶，居贞吉。"],"cuo":4,"zong":50,"hu":44,"zhi":[31,43,17,63,55,13],"palace":"坎","palaceIdx":1,"element":"水","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":50,"name":"鼎","full":"火风鼎","pinyin":"Dǐng","en":"The Cauldron","upper":"离","lower":"巽","bits":"011101","unicode":"䷱","section":"下经","yangCount":4,"guaci":"元吉，亨。","daxiang":"木上有火，鼎；君子以正位凝命。","summary":"革故之后以鼎立新，烹饪养贤，稳重端正，正位凝命。","lines":["鼎颠趾，利出否，得妾以其子，无咎。","鼎有实，我仇有疾，不我能即，吉。","鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。","鼎折足，覆公餗，其形渥，凶。","鼎黄耳金铉，利贞。","鼎玉铉，大吉，无不利。"],"cuo":3,"zong":49,"hu":43,"zhi":[14,56,64,18,44,32],"palace":"离","palaceIdx":5,"element":"火","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":51,"name":"震","full":"震为雷","pinyin":"Zhèn","en":"The Arousing","upper":"震","lower":"震","bits":"100100","unicode":"䷲","section":"下经","yangCount":2,"guaci":"亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。","daxiang":"洊雷，震；君子以恐惧修省。","summary":"重雷震动，临惊不乱、不丧匕鬯，以恐惧修省化震为亨。","lines":["震来虩虩，后笑言哑哑，吉。","震来厉，亿丧贝，跻于九陵，勿逐，七日得。","震苏苏，震行无眚。","震遂泥。","震往来厉，亿无丧，有事。","震索索，视矍矍，征凶。震不于其躬，于其邻，无咎。婚媾有言。"],"cuo":57,"zong":52,"hu":39,"zhi":[16,54,55,24,17,21],"palace":"震","palaceIdx":3,"element":"木","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":52,"name":"艮","full":"艮为山","pinyin":"Gèn","en":"Keeping Still","upper":"艮","lower":"艮","bits":"001001","unicode":"䷳","section":"下经","yangCount":2,"guaci":"艮其背，不获其身，行其庭，不见其人，无咎。","daxiang":"兼山，艮；君子以思不出其位。","summary":"重山笃实，当止则止、当行则行，动静不失其时，思不出其位。","lines":["艮其趾，无咎，利永贞。","艮其腓，不拯其随，其心不快。","艮其限，列其夤，厉薰心。","艮其身，无咎。","艮其辅，言有序，悔亡。","敦艮，吉。"],"cuo":58,"zong":51,"hu":40,"zhi":[22,18,23,56,53,15],"palace":"艮","palaceIdx":2,"element":"土","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":53,"name":"渐","full":"风山渐","pinyin":"Jiàn","en":"Development","upper":"巽","lower":"艮","bits":"001011","unicode":"䷴","section":"下经","yangCount":3,"guaci":"女归吉，利贞。","daxiang":"山上有木，渐；君子以居贤德善俗。","summary":"山木渐长，如鸿雁循序而进，不急不躁，居贤德以善民俗。","lines":["鸿渐于干，小子厉，有言，无咎。","鸿渐于磐，饮食衎衎，吉。","鸿渐于陆，夫征不复，妇孕不育，凶；利御寇。","鸿渐于木，或得其桷，无咎。","鸿渐于陵，妇三岁不孕，终莫之胜，吉。","鸿渐于阿，其羽可用为仪，吉。"],"cuo":54,"zong":54,"hu":64,"zhi":[37,57,20,33,52,39],"palace":"艮","palaceIdx":2,"element":"土","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":54,"name":"归妹","full":"雷泽归妹","pinyin":"Guī Mèi","en":"The Marrying Maiden","upper":"震","lower":"兑","bits":"110100","unicode":"䷵","section":"下经","yangCount":3,"guaci":"征凶，无攸利。","daxiang":"泽上有雷，归妹；君子以永终知敝。","summary":"悦以动而失位，轻进必凶，须明辨礼序、永终知敝。","lines":["归妹以娣，跛能履，征吉。","眇能视，利幽人之贞。","归妹以须，反归以娣。","归妹愆期，迟归有时。","帝乙归妹，其君之袂，不如其娣之袂良，月几望，吉。","女承筐无实，士刲羊无血，无攸利。"],"cuo":53,"zong":53,"hu":63,"zhi":[40,51,34,19,58,38],"palace":"兑","palaceIdx":7,"element":"金","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":55,"name":"丰","full":"雷火丰","pinyin":"Fēng","en":"Abundance","upper":"震","lower":"离","bits":"101100","unicode":"䷶","section":"下经","yangCount":3,"guaci":"亨，王假之，勿忧，宜日中。","daxiang":"雷电皆至，丰；君子以折狱致刑。","summary":"明以动，盛大丰盈，如日中天而当戒盈虚消长，明断致刑。","lines":["遇其配主，虽旬无咎，往有尚。","丰其蔀，日中见斗，往得疑疾，有孚发若，吉。","丰其沛，日中见沫，折其右肱，无咎。","丰其蔀，日中见斗，遇其夷主，吉。","来章，有庆誉，吉。","丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。"],"cuo":59,"zong":56,"hu":28,"zhi":[62,34,51,36,49,30],"palace":"坎","palaceIdx":1,"element":"水","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":56,"name":"旅","full":"火山旅","pinyin":"Lǚ","en":"The Wanderer","upper":"离","lower":"艮","bits":"001101","unicode":"䷷","section":"下经","yangCount":3,"guaci":"小亨，旅贞吉。","daxiang":"山上有火，旅；君子以明慎用刑，而不留狱。","summary":"山火行而不留，羁旅在外，宜柔顺谦明、守正处中，明慎而不久留。","lines":["旅琐琐，斯其所取灾。","旅即次，怀其资，得童仆贞。","旅焚其次，丧其童仆，贞厉。","旅于处，得其资斧，我心不快。","射雉，一矢亡，终以誉命。","鸟焚其巢，旅人先笑后号咷。丧牛于易，凶。"],"cuo":60,"zong":55,"hu":28,"zhi":[30,50,35,52,33,62],"palace":"离","palaceIdx":5,"element":"火","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":57,"name":"巽","full":"巽为风","pinyin":"Xùn","en":"The Gentle","upper":"巽","lower":"巽","bits":"011011","unicode":"䷸","section":"下经","yangCount":4,"guaci":"小亨，利有攸往，利见大人。","daxiang":"随风，巽；君子以申命行事。","summary":"重风顺入，无微不至，柔顺中正而有主见，申命行事。","lines":["进退，利武人之贞。","巽在床下，用史巫纷若，吉，无咎。","频巽，吝。","悔亡，田获三品。","贞吉悔亡，无不利。无初有终，先庚三日，后庚三日，吉。","巽在床下，丧其资斧，贞凶。"],"cuo":51,"zong":58,"hu":38,"zhi":[9,53,59,44,18,48],"palace":"巽","palaceIdx":4,"element":"木","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":58,"name":"兑","full":"兑为泽","pinyin":"Duì","en":"The Joyous","upper":"兑","lower":"兑","bits":"110110","unicode":"䷹","section":"下经","yangCount":4,"guaci":"亨，利贞。","daxiang":"丽泽，兑；君子以朋友讲习。","summary":"两泽相连，互相滋益，和悦以正，朋友讲习则乐而不流。","lines":["和兑，吉。","孚兑，吉，悔亡。","来兑，凶。","商兑未宁，介疾有喜。","孚于剥，有厉。","引兑。"],"cuo":52,"zong":57,"hu":37,"zhi":[47,17,43,60,54,10],"palace":"兑","palaceIdx":7,"element":"金","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":59,"name":"涣","full":"风水涣","pinyin":"Huàn","en":"Dispersion","upper":"巽","lower":"坎","bits":"010011","unicode":"䷺","section":"下经","yangCount":3,"guaci":"亨。王假有庙，利涉大川，利贞。","daxiang":"风行水上，涣；先王以享于帝立庙。","summary":"风行水上，涣散冰释，散其私蔽而聚其人心，立庙凝神以涉大川。","lines":["用拯马壮，吉。","涣奔其机，悔亡。","涣其躬，无悔。","涣其群，元吉。涣有丘，匪夷所思。","涣汗其大号，涣王居，无咎。","涣其血，去逖出，无咎。"],"cuo":55,"zong":60,"hu":27,"zhi":[61,20,57,6,4,29],"palace":"离","palaceIdx":5,"element":"火","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":60,"name":"节","full":"水泽节","pinyin":"Jié","en":"Limitation","upper":"坎","lower":"兑","bits":"110010","unicode":"䷻","section":"下经","yangCount":3,"guaci":"亨。苦节不可贞。","daxiang":"泽上有水，节；君子以制数度，议德行。","summary":"泽水有度，节制得中则甘节致亨，过苛苦节则不可常守。","lines":["不出户庭，无咎。","不出门庭，凶。","不节若，则嗟若，无咎。","安节，亨。","甘节，吉；往有尚。","苦节，贞凶，悔亡。"],"cuo":56,"zong":59,"hu":27,"zhi":[29,3,5,58,19,61],"palace":"坎","palaceIdx":1,"element":"水","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":61,"name":"中孚","full":"风泽中孚","pinyin":"Zhōng Fú","en":"Inner Truth","upper":"巽","lower":"兑","bits":"110011","unicode":"䷼","section":"下经","yangCount":4,"guaci":"豚鱼吉，利涉大川，利贞。","daxiang":"泽上有风，中孚；君子以议狱缓死。","summary":"外实中虚，至诚感应，信及豚鱼，以仁恕之心议狱缓死。","lines":["虞吉，有它不燕。","鸣鹤在阴，其子和之，我有好爵，吾与尔靡之。","得敌，或鼓或罢，或泣或歌。","月几望，马匹亡，无咎。","有孚挛如，无咎。","翰音登于天，贞凶。"],"cuo":62,"zong":61,"hu":27,"zhi":[59,42,9,10,41,60],"palace":"艮","palaceIdx":2,"element":"土","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":62,"name":"小过","full":"雷山小过","pinyin":"Xiǎo Guò","en":"Preponderance of the Small","upper":"震","lower":"艮","bits":"001100","unicode":"䷽","section":"下经","yangCount":2,"guaci":"亨，利贞，可小事，不可大事。飞鸟遗之音，不宜上，宜下，大吉。","daxiang":"山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。","summary":"小有过越，宜下不宜上，可小事不可大事，恭哀俭以守中。","lines":["飞鸟以凶。","过其祖，遇其妣；不及其君，遇其臣；无咎。","弗过防之，从或戕之，凶。","无咎，弗过遇之。往厉必戒，勿用永贞。","密云不雨，自我西郊，公弋取彼在穴。","弗过遇之，飞鸟离之，凶，是谓灾眚。"],"cuo":61,"zong":62,"hu":28,"zhi":[55,32,16,15,31,56],"palace":"兑","palaceIdx":7,"element":"金","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":63,"name":"既济","full":"水火既济","pinyin":"Jì Jì","en":"After Completion","upper":"坎","lower":"离","bits":"101010","unicode":"䷾","section":"下经","yangCount":3,"guaci":"亨小，利贞，初吉终乱。","daxiang":"水在火上，既济；君子以思患而豫防之。","summary":"六爻皆当位，功业已成，然初吉终乱，必思患而豫防之。","lines":["曳其轮，濡其尾，无咎。","妇丧其茀，勿逐，七日得。","高宗伐鬼方，三年克之，小人勿用。","繻有衣袽，终日戒。","东邻杀牛，不如西邻之禴祭，实受其福。","濡其首，厉。"],"cuo":64,"zong":64,"hu":64,"zhi":[39,5,3,49,36,37],"palace":"坎","palaceIdx":1,"element":"水","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":64,"name":"未济","full":"火水未济","pinyin":"Wèi Jì","en":"Before Completion","upper":"离","lower":"坎","bits":"010101","unicode":"䷿","section":"下经","yangCount":3,"guaci":"亨，小狐汔济，濡其尾，无攸利。","daxiang":"火在水上，未济；君子以慎辨物居方。","summary":"六爻皆失位而相应，事犹未竟，生生不息，慎辨物居方以启新局。","lines":["濡其尾，吝。","曳其轮，贞吉。","未济，征凶，利涉大川。","贞吉，悔亡，震用伐鬼方，三年有赏于大国。","贞吉，无悔，君子之光，有孚，吉。","有孚于饮酒，无咎，濡其首，有孚失是。"],"cuo":63,"zong":63,"hu":63,"zhi":[38,35,50,4,6,40],"palace":"离","palaceIdx":5,"element":"火","rank":"三世","rankIdx":3,"shi":3,"ying":6}],"idioms":[{"id":"ziqiang","term":"自强不息","pinyin":"zì qiáng bù xī","gua":1,"cat":"修身","quote":"天行健，君子以自强不息。","source":"乾卦 · 大象传","highlight":"自强不息","note":"效法天体刚健运行不止，自觉努力向上、永不懈怠。"},{"id":"houde","term":"厚德载物","pinyin":"hòu dé zài wù","gua":2,"cat":"修身","quote":"地势坤，君子以厚德载物。","source":"坤卦 · 大象传","highlight":"厚德载物","note":"效法大地宽厚承载万物，以深厚德行包容万象。"},{"id":"qianlong","term":"潜龙勿用","pinyin":"qián lóng wù yòng","gua":1,"cat":"权变","quote":"初九：潜龙，勿用。","source":"乾卦 · 初九","highlight":"潜龙，勿用","note":"时机未熟之时宜深藏蓄势、潜心修养，切忌轻举妄动。"},{"id":"feilong","term":"飞龙在天","pinyin":"fēi lóng zài tiān","gua":1,"cat":"治世","quote":"九五：飞龙在天，利见大人。","source":"乾卦 · 九五","highlight":"飞龙在天","note":"德位兼备、大展宏图之盛境，利于得贤共济。"},{"id":"kanglong","term":"亢龙有悔","pinyin":"kàng lóng yǒu huǐ","gua":1,"cat":"哲理","quote":"上九：亢龙，有悔。","source":"乾卦 · 上九","highlight":"亢龙，有悔","note":"盛极必衰，居高不知进退存亡则必招致悔吝。"},{"id":"lvshuang","term":"履霜坚冰至","pinyin":"lǚ shuāng jiān bīng zhì","gua":2,"cat":"哲理","quote":"初六：履霜，坚冰至。","source":"坤卦 · 初六","highlight":"履霜，坚冰至","note":"脚踏薄霜便知严冬坚冰将至，喻见微知著、防微杜渐。"},{"id":"hanzhang","term":"含章可贞","pinyin":"hán zhāng kě zhēn","gua":2,"cat":"修身","quote":"六三：含章可贞。或从王事，无成有终。","source":"坤卦 · 六三","highlight":"含章可贞","note":"内蕴才华美德而不炫耀，守正待时，辅事不居功而有善终。"},{"id":"jinglun","term":"满腹经纶","pinyin":"mǎn fù jīng lún","gua":3,"cat":"治世","quote":"云雷，屯；君子以经纶。","source":"屯卦 · 大象传","highlight":"经纶","note":"原指整理丝缕，引申为筹划治理国家大事的才干与韬略。"},{"id":"busuzhike","term":"不速之客","pinyin":"bù sù zhī kè","gua":5,"cat":"权变","quote":"上六：入于穴，有不速之客三人来，敬之终吉。","source":"需卦 · 上六","highlight":"不速之客","note":"未经邀请而自行到来的客人；以敬意相待反而终获吉祥。"},{"id":"shichuyilv","term":"师出以律","pinyin":"shī chū yǐ lǜ","gua":7,"cat":"治世","quote":"初六：师出以律，否臧凶。","source":"师卦 · 初六","highlight":"师出以律","note":"出兵行事必以严明纪律为先，法度失范则纵胜亦凶。"},{"id":"miyunbuyu","term":"密云不雨","pinyin":"mì yún bù yǔ","gua":9,"cat":"哲理","quote":"小畜：亨。密云不雨，自我西郊。","source":"小畜 · 卦辞","highlight":"密云不雨","note":"乌云密布而雨尚未落，喻蓄势待发、条件犹差临门一脚。"},{"id":"fanmu","term":"夫妻反目","pinyin":"fū qī fǎn mù","gua":9,"cat":"权变","quote":"九三：舆说辐，夫妻反目。","source":"小畜 · 九三","highlight":"夫妻反目","note":"车辐脱落难以同行，喻关系失和、彼此背离。"},{"id":"lvhuwei","term":"履虎尾","pinyin":"lǚ hǔ wěi","gua":10,"cat":"权变","quote":"履虎尾，不咥人，亨。","source":"履卦 · 卦辞","highlight":"履虎尾","note":"踩踏虎尾般处境危殆，唯以敬慎和悦处之方能化险为夷。"},{"id":"pijitailai","term":"否极泰来","pinyin":"pǐ jí tài lái","gua":12,"cat":"哲理","quote":"上九：倾否，先否后喜。","source":"否卦 · 上九（泰否相综）","highlight":"先否后喜","note":"闭塞至极则转而通泰，体现《周易》物极必反、循环转化之理。"},{"id":"baosang","term":"系于苞桑","pinyin":"xì yú bāo sāng","gua":12,"cat":"治世","quote":"九五：休否，大人吉。其亡其亡，系于苞桑。","source":"否卦 · 九五","highlight":"系于苞桑","note":"常怀危亡忧患意识，事业便如系于深根茂盛的桑树般稳固。"},{"id":"eyangshan","term":"遏恶扬善","pinyin":"è è yáng shàn","gua":14,"cat":"治世","quote":"火在天上，大有；君子以遏恶扬善，顺天休命。","source":"大有 · 大象传","highlight":"遏恶扬善","note":"制止恶行、弘扬善举，以顺应天道美命。"},{"id":"qianqian","term":"谦谦君子","pinyin":"qiān qiān jūn zǐ","gua":15,"cat":"修身","quote":"初六：谦谦君子，用涉大川，吉。","source":"谦卦 · 初六","highlight":"谦谦君子","note":"极度谦逊而不自满的君子，凭此德行足以涉越大川、无往不利。"},{"id":"jieyushi","term":"介于石","pinyin":"jiè yú shí","gua":16,"cat":"修身","quote":"六二：介于石，不终日，贞吉。","source":"豫卦 · 六二","highlight":"介于石","note":"操守坚定如磐石，洞察先机而不沉溺逸乐，守正吉祥。"},{"id":"gaoshang","term":"不事王侯","pinyin":"bù shì wáng hóu","gua":18,"cat":"修身","quote":"上九：不事王侯，高尚其事。","source":"蛊卦 · 上九","highlight":"高尚其事","note":"不屈身奉事权贵，保持高洁志节与独立精神。"},{"id":"shuoguo","term":"硕果仅存","pinyin":"shuò guǒ jǐn cún","gua":23,"cat":"哲理","quote":"上九：硕果不食，君子得舆，小人剥庐。","source":"剥卦 · 上九","highlight":"硕果不食","note":"枝头留存的唯一大果未被食尽，蕴藏剥极必复的新生种子。"},{"id":"buyuanfu","term":"不远复","pinyin":"bù yuǎn fù","gua":24,"cat":"修身","quote":"初九：不远复，无祗悔，元吉。","source":"复卦 · 初九","highlight":"不远复","note":"稍有偏差即刻觉察并回归正道，不致酿成大悔，故为元吉。"},{"id":"wuwangzhizai","term":"无妄之灾","pinyin":"wú wàng zhī zāi","gua":25,"cat":"哲理","quote":"六三：无妄之灾，或系之牛，行人之得，邑人之灾。","source":"无妄 · 六三","highlight":"无妄之灾","note":"无端遭遇的意外横祸，喻世事难料，唯守正自持。"},{"id":"hushi","term":"虎视眈眈","pinyin":"hǔ shì dān dān","gua":27,"cat":"权变","quote":"六四：颠颐，吉，虎视眈眈，其欲逐逐，无咎。","source":"颐卦 · 六四","highlight":"虎视眈眈","note":"原指如猛虎般专注审视求贤以养民，后多喻贪婪盯视、伺机而动。"},{"id":"dulibuju","term":"独立不惧","pinyin":"dú lì bù jù","gua":28,"cat":"修身","quote":"泽灭木，大过；君子以独立不惧，遁世无闷。","source":"大过 · 大象传","highlight":"独立不惧","note":"处非常之世而独立特行无所畏惧，退隐避世亦无忧闷。"},{"id":"turuqilai","term":"突如其来","pinyin":"tū rú qí lái","gua":30,"cat":"哲理","quote":"九四：突如其来如，焚如，死如，弃如。","source":"离卦 · 九四","highlight":"突如其来","note":"骤然来临、势若烈火，警示刚躁冒进易遭焚毁。"},{"id":"chongchong","term":"憧憧往来","pinyin":"chōng chōng wǎng lái","gua":31,"cat":"哲理","quote":"九四：贞吉悔亡，憧憧往来，朋从尔思。","source":"咸卦 · 九四","highlight":"憧憧往来","note":"心意摇曳不定、私念往复，感通范围便局限于狭小圈子。"},{"id":"feilifulv","term":"非礼弗履","pinyin":"fēi lǐ fú lǚ","gua":34,"cat":"修身","quote":"雷在天上，大壮；君子以非礼弗履。","source":"大壮 · 大象传","highlight":"非礼弗履","note":"力量强盛之时更须自我约束，不合礼义之事绝不践行。"},{"id":"chengfenzhiyu","term":"惩忿窒欲","pinyin":"chéng fèn zhì yù","gua":41,"cat":"修身","quote":"山下有泽，损；君子以惩忿窒欲。","source":"损卦 · 大象传","highlight":"惩忿窒欲","note":"克制怒气、节制私欲，是修身减损过失的根本功夫。"},{"id":"jianshanzeqian","term":"见善则迁","pinyin":"jiàn shàn zé qiān","gua":42,"cat":"修身","quote":"风雷，益；君子以见善则迁，有过则改。","source":"益卦 · 大象传","highlight":"见善则迁，有过则改","note":"见到善行立即效法靠近，察觉过失立即改正，如风雷般迅速。"},{"id":"hubian","term":"大人虎变","pinyin":"dà rén hǔ biàn","gua":49,"cat":"治世","quote":"九五：大人虎变，未占有孚。","source":"革卦 · 九五","highlight":"大人虎变","note":"顺应天时彻底革新，文采蔚然如虎纹蜕变，未卜而先得天下信服。"},{"id":"feiyisuosi","term":"匪夷所思","pinyin":"fěi yí suǒ sī","gua":59,"cat":"哲理","quote":"六四：涣其群，元吉。涣有丘，匪夷所思。","source":"涣卦 · 六四","highlight":"匪夷所思","note":"解散小圈子而成就如山丘般的大团结，格局远非常人所能思及。"},{"id":"sihuanyufang","term":"思患豫防","pinyin":"sī huàn yù fáng","gua":63,"cat":"治世","quote":"水在火上，既济；君子以思患而豫防之。","source":"既济 · 大象传","highlight":"思患而豫防之","note":"功成既济之时不可懈怠，须预想潜在隐患并提前防备。"}]};
+const DATA = {"trigrams":{"乾":{"bits":"111","nature":"天","element":"金","en":"Heaven","attr":"健","fuxi":1,"symbol":"☰"},"兑":{"bits":"110","nature":"泽","element":"金","en":"Lake","attr":"说","fuxi":2,"symbol":"☱"},"离":{"bits":"101","nature":"火","element":"火","en":"Fire","attr":"丽","fuxi":3,"symbol":"☲"},"震":{"bits":"100","nature":"雷","element":"木","en":"Thunder","attr":"动","fuxi":4,"symbol":"☳"},"巽":{"bits":"011","nature":"风","element":"木","en":"Wind","attr":"入","fuxi":5,"symbol":"☴"},"坎":{"bits":"010","nature":"水","element":"水","en":"Water","attr":"陷","fuxi":6,"symbol":"☵"},"艮":{"bits":"001","nature":"山","element":"土","en":"Mountain","attr":"止","fuxi":7,"symbol":"☶"},"坤":{"bits":"000","nature":"地","element":"土","en":"Earth","attr":"顺","fuxi":8,"symbol":"☷"}},"palaceOrder":["乾","坎","艮","震","巽","离","坤","兑"],"rankNames":["本宫","一世","二世","三世","四世","五世","游魂","归魂"],"hexagrams":[{"num":1,"name":"乾","full":"乾为天","pinyin":"Qián","en":"The Creative","upper":"乾","lower":"乾","bits":"111111","unicode":"䷀","section":"上经","yangCount":6,"guaci":"元，亨，利，贞。","daxiang":"天行健，君子以自强不息。","summary":"纯阳刚健，生生不息，潜修待时，飞龙在天而戒亢满。","lines":["潜龙，勿用。","见龙在田，利见大人。","君子终日乾乾，夕惕若，厉无咎。","或跃在渊，无咎。","飞龙在天，利见大人。","亢龙，有悔。"],"eli5":{"headline":"六条全阳：像太阳一样充满干劲","scene":"上面是天，下面也是天，能量拉满！就像一条小龙，先在水底悄悄练功（潜龙勿用），一步步飞上天空（飞龙在天），但飞太高了也要小心别骄傲摔下来（亢龙有悔）。","advice":"现在是最有创造力和冲劲的时候，但别一口气冲过头，按节奏一步步来，越到高处越要保持清醒。"},"cuo":2,"zong":1,"hu":1,"zhi":[44,13,10,9,14,43],"palace":"乾","palaceIdx":0,"element":"金","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":2,"name":"坤","full":"坤为地","pinyin":"Kūn","en":"The Receptive","upper":"坤","lower":"坤","bits":"000000","unicode":"䷁","section":"上经","yangCount":0,"guaci":"元，亨，利牝马之贞。君子有攸往，先迷后得主，利。西南得朋，东北丧朋。安贞，吉。","daxiang":"地势坤，君子以厚德载物。","summary":"纯阴柔顺，厚载万物，顺承天道，守正含章而戒争先。","lines":["履霜，坚冰至。","直，方，大，不习无不利。","含章可贞。或从王事，无成有终。","括囊，无咎无誉。","黄裳，元吉。","龙战于野，其血玄黄。"],"eli5":{"headline":"六条全阴：像大地一样稳重包容","scene":"上面是地，下面也是地。大地从不跟太阳抢风头，但所有花草树木、房子道路都要靠它托着。踩到第一片薄霜时，就要知道冬天快来了（履霜坚冰至）。","advice":"这时候适合当最靠谱的「神队友」，踏实配合、耐心积累，比抢着出风头更容易把事做成。"},"cuo":1,"zong":2,"hu":2,"zhi":[24,7,15,16,8,23],"palace":"坤","palaceIdx":6,"element":"土","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":3,"name":"屯","full":"水雷屯","pinyin":"Zhūn","en":"Difficulty at the Beginning","upper":"坎","lower":"震","bits":"100010","unicode":"䷂","section":"上经","yangCount":2,"guaci":"元，亨，利，贞。勿用有攸往，利建侯。","daxiang":"云雷，屯；君子以经纶。","summary":"草木初生，始动遇险，宜立基建侯、经纶筹谋，不可轻进。","lines":["磐桓，利居贞，利建侯。","屯如邅如，乘马班如。匪寇婚媾，女子贞不字，十年乃字。","即鹿无虞，惟入于林中，君子几不如舍，往吝。","乘马班如，求婚媾，往吉，无不利。","屯其膏，小贞吉，大贞凶。","乘马班如，泣血涟如。"],"eli5":{"headline":"万事开头难：小嫩芽顶着大雨破土","scene":"上面是乌云雨水（水），下面是破土震动（雷）。就像春天的小嫩芽刚钻出泥土，外面还下着冷雨，看起来跌跌撞撞，其实生命力正在爆发。","advice":"刚起步乱糟糟的很正常！先别急着跑远，先把根基扎稳、找好帮手，熬过开头就能长成大树。"},"cuo":50,"zong":4,"hu":23,"zhi":[8,60,63,17,24,42],"palace":"坎","palaceIdx":1,"element":"水","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":4,"name":"蒙","full":"山水蒙","pinyin":"Méng","en":"Youthful Folly","upper":"艮","lower":"坎","bits":"010001","unicode":"䷃","section":"上经","yangCount":2,"guaci":"亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。","daxiang":"山下出泉，蒙；君子以果行育德。","summary":"蒙昧初启，山下出泉，以诚求学、以正养蒙，果行育德。","lines":["发蒙，利用刑人，用说桎梏，以往吝。","包蒙吉，纳妇吉，子克家。","勿用取女，见金夫，不有躬，无攸利。","困蒙，吝。","童蒙，吉。","击蒙，不利为寇，利御寇。"],"eli5":{"headline":"像小学生一样虚心提问","scene":"上面是大山挡路（山），下面是山脚冒出的清泉（水）。眼前雾蒙蒙的看不清方向，但只要诚心去请教懂行的人，泉水就能找到出路。","advice":"不懂就问不可耻，关键是要真诚专注；问一次认真学，别敷衍重复地「再三渎」。"},"cuo":49,"zong":3,"hu":24,"zhi":[41,23,18,64,59,7],"palace":"离","palaceIdx":5,"element":"火","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":5,"name":"需","full":"水天需","pinyin":"Xū","en":"Waiting","upper":"坎","lower":"乾","bits":"111010","unicode":"䷄","section":"上经","yangCount":4,"guaci":"有孚，光亨，贞吉。利涉大川。","daxiang":"云上于天，需；君子以饮食宴乐。","summary":"险在前而刚健不陷，守信待时，蓄力以待时机成熟。","lines":["需于郊，利用恒，无咎。","需于沙，小有言，终吉。","需于泥，致寇至。","需于血，出自穴。","需于酒食，贞吉。","入于穴，有不速之客三人来，敬之终吉。"],"eli5":{"headline":"别急着冲：先吃饱喝足等好天气","scene":"上面是天空的乌云（水），下面是充满力量的天（乾）。前面有一条大河挡路，但你其实很有实力，只是现在水太急，硬闯会湿透。","advice":"耐心等待不是偷懒！趁现在好好休息、补充能量、做好准备，等雨停水退再出发就能顺利过河。"},"cuo":35,"zong":6,"hu":38,"zhi":[48,63,60,43,11,9],"palace":"坤","palaceIdx":6,"element":"土","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":6,"name":"讼","full":"天水讼","pinyin":"Sòng","en":"Conflict","upper":"乾","lower":"坎","bits":"010111","unicode":"䷅","section":"上经","yangCount":4,"guaci":"有孚，窒惕，中吉，终凶。利见大人，不利涉大川。","daxiang":"天与水违行，讼；君子以作事谋始。","summary":"天水违行而生争讼，宜谋始慎断、得中而止，不可终讼。","lines":["不永所事，小有言，终吉。","不克讼，归而逋，其邑人三百户，无眚。","食旧德，贞厉，终吉。或从王事，无成。","不克讼，复即命，渝安贞，吉。","讼，元吉。","或锡之鞶带，终朝三褫之。"],"eli5":{"headline":"天往上升、水往下流：意见闹掰了","scene":"天在高处越升越高，水在低处越流越低，两股力量背道而驰，就像两个人各说各话吵起来了。","advice":"遇事最好一开始就讲清楚规则，避免扯皮；真起了争执，见好就收、找公正的中间人调解，千万别死磕到底。"},"cuo":36,"zong":5,"hu":37,"zhi":[10,12,44,59,64,47],"palace":"离","palaceIdx":5,"element":"火","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":7,"name":"师","full":"地水师","pinyin":"Shī","en":"The Army","upper":"坤","lower":"坎","bits":"010000","unicode":"䷆","section":"上经","yangCount":1,"guaci":"贞，丈人吉，无咎。","daxiang":"地中有水，师；君子以容民畜众。","summary":"统众行师，以正为本，任德高望重之丈人，容民畜众。","lines":["师出以律，否臧凶。","在师中，吉无咎，王三锡命。","师或舆尸，凶。","师左次，无咎。","田有禽，利执言，无咎。长子帅师，弟子舆尸，贞凶。","大君有命，开国承家，小人勿用。"],"eli5":{"headline":"带团队打硬仗：纪律比人多更重要","scene":"大地下面藏着奔腾的地下水（地中有水），平时看不见，一聚集起来就有排山倒海的力量，就像一支训练有素的队伍。","advice":"做大事要靠团队，必须找有经验、讲规矩的人带队，赏罚分明，大家才会齐心。"},"cuo":13,"zong":8,"hu":24,"zhi":[19,2,46,40,29,4],"palace":"坎","palaceIdx":1,"element":"水","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":8,"name":"比","full":"水地比","pinyin":"Bǐ","en":"Holding Together","upper":"坎","lower":"坤","bits":"000010","unicode":"䷇","section":"上经","yangCount":1,"guaci":"吉。原筮元永贞，无咎。不宁方来，后夫凶。","daxiang":"地上有水，比；先王以建万国，亲诸侯。","summary":"水行地上，亲辅比合，以元永贞之心团结众人，莫失先机。","lines":["有孚比之，无咎。有孚盈缶，终来有他吉。","比之自内，贞吉。","比之匪人。","外比之，贞吉。","显比，王用三驱，失前禽。邑人不诫，吉。","比之无首，凶。"],"eli5":{"headline":"水贴着大地流：找对志同道合的伙伴","scene":"水流在平坦的大地上，自然而然亲密贴合在一起，这就是「比」（亲近团结）。","advice":"真心待人、主动靠近靠谱的团队；犹豫太久最后一个才来（「后夫凶」），可能就错过好机会了。"},"cuo":14,"zong":7,"hu":23,"zhi":[3,29,39,45,2,20],"palace":"坤","palaceIdx":6,"element":"土","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":9,"name":"小畜","full":"风天小畜","pinyin":"Xiǎo Xù","en":"Small Taming","upper":"巽","lower":"乾","bits":"111011","unicode":"䷈","section":"上经","yangCount":5,"guaci":"亨。密云不雨，自我西郊。","daxiang":"风行天上，小畜；君子以懿文德。","summary":"以柔蓄刚，积蓄尚浅，如密云未雨，宜修养文德、渐积力量。","lines":["复自道，何其咎，吉。","牵复，吉。","舆说辐，夫妻反目。","有孚，血去惕出，无咎。","有孚挛如，富以其邻。","既雨既处，尚德载，妇贞厉。月几望，君子征凶。"],"eli5":{"headline":"乌云密布还没下雨：存钱蓄力中","scene":"微风吹过辽阔的天空（风行天上），云已经攒了不少，但雨点还没掉下来。力量还在一点点积攒。","advice":"现在只能做「小积蓄」，还不到掀翻全场的大爆发时刻。沉住气打磨细节，小步前进。"},"cuo":16,"zong":10,"hu":38,"zhi":[57,37,61,1,26,5],"palace":"巽","palaceIdx":4,"element":"木","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":10,"name":"履","full":"天泽履","pinyin":"Lǚ","en":"Treading","upper":"乾","lower":"兑","bits":"110111","unicode":"䷉","section":"上经","yangCount":5,"guaci":"履虎尾，不咥人，亨。","daxiang":"上天下泽，履；君子以辨上下，定民志。","summary":"礼法践行，如履虎尾而以和悦处之，辨上下、定民志则亨通。","lines":["素履，往无咎。","履道坦坦，幽人贞吉。","眇能视，跛能履，履虎尾，咥人，凶。武人为于大君。","履虎尾，愬愬，终吉。","夬履，贞厉。","视履考祥，其旋元吉。"],"eli5":{"headline":"踩在老虎尾巴上，靠礼貌和冷静脱险","scene":"上面是威严的天（刚强），下面是和悦的泽（微笑）。就像不小心踩到老虎尾巴，但它没咬你——因为你态度诚恳又有分寸。","advice":"和厉害的人或棘手的事打交道时，守规矩、讲礼貌、保持冷静，就能把危险变成机会。"},"cuo":15,"zong":9,"hu":37,"zhi":[6,25,1,61,38,58],"palace":"艮","palaceIdx":2,"element":"土","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":11,"name":"泰","full":"地天泰","pinyin":"Tài","en":"Peace","upper":"坤","lower":"乾","bits":"111000","unicode":"䷊","section":"上经","yangCount":3,"guaci":"小往大来，吉亨。","daxiang":"天地交，泰；后以财成天地之道，辅相天地之宜，以左右民。","summary":"天地交泰，上下志同，小往大来，盛时尤须居安思危。","lines":["拔茅茹，以其汇，征吉。","包荒，用冯河，不遐遗，朋亡，得尚于中行。","无平不陂，无往不复，艰贞无咎。勿恤其孚，于食有福。","翩翩，不富以其邻，不戒以孚。","帝乙归妹，以祉元吉。","城复于隍，勿用师。自邑告命，贞吝。"],"eli5":{"headline":"天地拉手：沟通顺畅的黄金期","scene":"地气往上升、天气往下降，上下交流得特别顺畅，就像春天万物生长，大家都互相理解、合作愉快。","advice":"顺风顺水的好时光！赶紧趁热推进重要计划，同时心里留一根弦：好天气不会永远不变，要提前留后手。"},"cuo":12,"zong":12,"hu":54,"zhi":[46,36,19,34,5,26],"palace":"坤","palaceIdx":6,"element":"土","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":12,"name":"否","full":"天地否","pinyin":"Pǐ","en":"Standstill","upper":"乾","lower":"坤","bits":"000111","unicode":"䷋","section":"上经","yangCount":3,"guaci":"否之匪人，不利君子贞，大往小来。","daxiang":"天地不交，否；君子以俭德辟难，不可荣以禄。","summary":"天地不交，闭塞不通，君子俭德辟难、守正待时，终将否极泰来。","lines":["拔茅茹，以其汇，贞吉亨。","包承，小人吉，大人否，亨。","包羞。","有命无咎，畴离祉。","休否，大人吉。其亡其亡，系于苞桑。","倾否，先否后喜。"],"eli5":{"headline":"天地背对背：暂时卡壳的闭塞期","scene":"天在上面飘走，地在下面沉住，两头谁也不理谁，就像团队沟通断了线、事情卡在半路。","advice":"别硬撞南墙！这时候最聪明的是低调过日子、保护好实力、悄悄提升自己。坏到极点就会转好（否极泰来）。"},"cuo":11,"zong":11,"hu":53,"zhi":[25,6,33,20,35,45],"palace":"乾","palaceIdx":0,"element":"金","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":13,"name":"同人","full":"天火同人","pinyin":"Tóng Rén","en":"Fellowship","upper":"乾","lower":"离","bits":"101111","unicode":"䷌","section":"上经","yangCount":5,"guaci":"同人于野，亨。利涉大川，利君子贞。","daxiang":"天与火，同人；君子以类族辨物。","summary":"宽广同心，同人于野而无私蔽，类族辨物，合众力以涉大川。","lines":["同人于门，无咎。","同人于宗，吝。","伏戎于莽，升其高陵，三岁不兴。","乘其墉，弗克攻，吉。","同人，先号咷而后笑，大师克相遇。","同人于郊，无悔。"],"eli5":{"headline":"走出小圈子，交遍天下的朋友","scene":"天在上面照耀，火在下面明亮（天火同人）。光明磊落，不搞小团体，把心胸打开到广阔的原野上。","advice":"如果只跟自己小圈子玩（同人于宗）格局就太小了；打开门和不同背景的人合作，才能干成大事。"},"cuo":7,"zong":14,"hu":44,"zhi":[33,1,25,37,30,49],"palace":"离","palaceIdx":5,"element":"火","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":14,"name":"大有","full":"火天大有","pinyin":"Dà Yǒu","en":"Great Possession","upper":"离","lower":"乾","bits":"111101","unicode":"䷍","section":"上经","yangCount":5,"guaci":"元亨。","daxiang":"火在天上，大有；君子以遏恶扬善，顺天休命。","summary":"火耀中天，万物丰饶，以谦明居大有，遏恶扬善、顺天休命。","lines":["无交害，匪咎，艰则无咎。","大车以载，有攸往，无咎。","公用亨于天子，小人弗克。","匪其彭，无咎。","厥孚交如，威如，吉。","自天佑之，吉无不利。"],"eli5":{"headline":"太阳挂在天空正中：丰收大满贯","scene":"熊熊烈火照亮整个天空（火在天上），就像大晴天的中午，万物清晰、硕果累累，资源非常丰富。","advice":"拥有很多资源时最怕骄傲！记住把好事放大、把坏苗头按住，懂得分享才能一直好运。"},"cuo":8,"zong":13,"hu":43,"zhi":[50,30,38,26,1,34],"palace":"乾","palaceIdx":0,"element":"金","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":15,"name":"谦","full":"地山谦","pinyin":"Qiān","en":"Modesty","upper":"坤","lower":"艮","bits":"001000","unicode":"䷎","section":"上经","yangCount":1,"guaci":"亨，君子有终。","daxiang":"地中有山，谦；君子以裒多益寡，称物平施。","summary":"内高外卑，地中有山，六爻皆吉，裒多益寡、谦尊而光。","lines":["谦谦君子，用涉大川，吉。","鸣谦，贞吉。","劳谦，君子有终，吉。","无不利，撝谦。","不富以其邻，利用侵伐，无不利。","鸣谦，利用行师，征邑国。"],"eli5":{"headline":"把高山藏在地下：唯一六爻都吉祥的谦虚卦","scene":"明明是一座高耸的大山，却甘愿伏在平坦的大地下面（地中有山）——本事很大，态度却特别低调。","advice":"真正的厉害不需要到处炫耀。越有本事越谦虚，别人都会愿意帮你，路会越走越宽。"},"cuo":10,"zong":16,"hu":40,"zhi":[36,46,2,62,39,52],"palace":"兑","palaceIdx":7,"element":"金","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":16,"name":"豫","full":"雷地豫","pinyin":"Yù","en":"Enthusiasm","upper":"震","lower":"坤","bits":"000100","unicode":"䷏","section":"上经","yangCount":1,"guaci":"利建侯行师。","daxiang":"雷出地奋，豫；先王以作乐崇德，殷荐之上帝，以配祖考。","summary":"雷动于地，顺动和乐，作乐崇德、未雨绸缪，戒溺于逸豫。","lines":["鸣豫，凶。","介于石，不终日，贞吉。","盱豫，悔；迟有悔。","由豫，大有得。勿疑，朋盍簪。","贞疾，恒不死。","冥豫，成有渝，无咎。"],"eli5":{"headline":"春雷炸响大地：开心振奋，但别玩过头","scene":"春雷从地底轰隆响起，万物苏醒，大家欢天喜地奏乐庆祝。同时「豫」也代表提前预备。","advice":"有好消息可以开心，但别沉迷玩乐忘了正事；像磐石一样保持清醒，该收心时立刻收心。"},"cuo":9,"zong":15,"hu":39,"zhi":[51,40,62,2,45,35],"palace":"震","palaceIdx":3,"element":"木","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":17,"name":"随","full":"泽雷随","pinyin":"Suí","en":"Following","upper":"兑","lower":"震","bits":"100110","unicode":"䷐","section":"上经","yangCount":3,"guaci":"元，亨，利，贞，无咎。","daxiang":"泽中有雷，随；君子以向晦入宴息。","summary":"顺时而随，动而悦服，随时变通而不失其正，劳逸有节。","lines":["官有渝，贞吉。出门交有功。","系小子，失丈夫。","系丈夫，失小子。随有求得，利居贞。","随有获，贞凶。有孚在道，以明，何咎。","孚于嘉，吉。","拘系之，乃从维之，王用亨于西山。"],"eli5":{"headline":"顺势而为：像水一样灵活跟着走","scene":"湖泽里面藏着雷声，动静相宜。天黑了就回家休息（向晦入宴息），顺应自然节奏不拧巴。","advice":"学会看清大势和时机，跟着对的人、对的方向走，该忙时忙、该歇时歇，别和规律较劲。"},"cuo":18,"zong":18,"hu":53,"zhi":[45,58,49,3,51,25],"palace":"震","palaceIdx":3,"element":"木","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":18,"name":"蛊","full":"山风蛊","pinyin":"Gǔ","en":"Work on the Decayed","upper":"艮","lower":"巽","bits":"011001","unicode":"䷑","section":"上经","yangCount":3,"guaci":"元亨，利涉大川。先甲三日，后甲三日。","daxiang":"山下有风，蛊；君子以振民育德。","summary":"器久生蠹，积弊当革，审始虑终（先甲后甲），振民育德以兴新。","lines":["干父之蛊，有子，考无咎，厉终吉。","干母之蛊，不可贞。","干父之蛊，小有悔，无大咎。","裕父之蛊，往见吝。","干父之蛊，用誉。","不事王侯，高尚其事。"],"eli5":{"headline":"修补老房子：把积攒的毛病彻底治好","scene":"大山下刮起闷风，东西放久了生出虫子（「蛊」就是碗里生虫）。说明以前留下的老问题不能再拖了。","advice":"别怕麻烦！动手清理旧账、修补漏洞，改革前先想清楚前因后果（先甲三日、后甲三日），就能焕然一新。"},"cuo":17,"zong":17,"hu":54,"zhi":[26,52,4,50,57,46],"palace":"巽","palaceIdx":4,"element":"木","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":19,"name":"临","full":"地泽临","pinyin":"Lín","en":"Approach","upper":"坤","lower":"兑","bits":"110000","unicode":"䷒","section":"上经","yangCount":2,"guaci":"元，亨，利，贞。至于八月有凶。","daxiang":"泽上有地，临；君子以教思无穷，容保民无疆。","summary":"阳气渐长，以大临小，教思无穷、容保万民，然盛极须防消长。","lines":["咸临，贞吉。","咸临，吉，无不利。","甘临，无攸利。既忧之，无咎。","至临，无咎。","知临，大君之宜，吉。","敦临，吉，无咎。"],"eli5":{"headline":"像大哥哥一样走近大家、耐心引导","scene":"宽阔的大地俯瞰着清澈的湖泽，阳气正在一步步壮大，充满温和的亲和力。","advice":"带人或做事要靠耐心和真心去影响，而不是居高临下发号施令；同时也要提前预防热度过去后的下滑。"},"cuo":33,"zong":20,"hu":24,"zhi":[7,24,11,54,60,41],"palace":"坤","palaceIdx":6,"element":"土","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":20,"name":"观","full":"风地观","pinyin":"Guān","en":"Contemplation","upper":"巽","lower":"坤","bits":"000011","unicode":"䷓","section":"上经","yangCount":2,"guaci":"盥而不荐，有孚颙若。","daxiang":"风行地上，观；先王以省方观民设教。","summary":"风行地上，仰观俯察，以诚敬立表率，省方观民而设教。","lines":["童观，小人无咎，君子吝。","窥观，利女贞。","观我生，进退。","观国之光，利用宾于王。","观我生，君子无咎。","观其生，君子无咎。"],"eli5":{"headline":"站高一点看世界：先观察，再出手","scene":"微风吹过辽阔的大地（风行地上），能看到各处的风景。古人在重要仪式前会先净手静心，不急着动手。","advice":"别像小朋友一样只看眼前一小块（童观），退后一步看看全局，也看看自己的言行是不是好榜样。"},"cuo":34,"zong":19,"hu":23,"zhi":[42,59,53,12,23,8],"palace":"乾","palaceIdx":0,"element":"金","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":21,"name":"噬嗑","full":"火雷噬嗑","pinyin":"Shì Kè","en":"Biting Through","upper":"离","lower":"震","bits":"100101","unicode":"䷔","section":"上经","yangCount":3,"guaci":"亨，利用狱。","daxiang":"雷电，噬嗑；先王以明罚敕法。","summary":"颐中有物，必啮合而后通，如雷电交作，明罚敕法以除梗阻。","lines":["屦校灭趾，无咎。","噬肤灭鼻，无咎。","噬腊肉，遇毒，小吝，无咎。","噬干胏，得金矢，利艰贞，吉。","噬干肉，得黄金，贞厉，无咎。","何校灭耳，凶。"],"eli5":{"headline":"咬碎嘴里的硬骨头：果断清除障碍","scene":"上下像一张张开的嘴，中间卡着一颗硬核，必须咔嚓咬碎才能合上。雷电交加，干脆利落。","advice":"遇到卡住整个流程的绊脚石，光靠忍让没用，要拿出清晰公正的规则，果断把障碍解决掉。"},"cuo":48,"zong":22,"hu":39,"zhi":[35,38,30,27,25,51],"palace":"巽","palaceIdx":4,"element":"木","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":22,"name":"贲","full":"山火贲","pinyin":"Bì","en":"Grace","upper":"艮","lower":"离","bits":"101001","unicode":"䷕","section":"上经","yangCount":3,"guaci":"亨，小利有攸往。","daxiang":"山下有火，贲；君子以明庶政，无敢折狱。","summary":"山下有火，文饰辉映，质文相宜而以白贲返朴为归。","lines":["贲其趾，舍车而徒。","贲其须。","贲如濡如，永贞吉。","贲如皤如，白马翰如，匪寇婚媾。","贲于丘园，束帛戋戋，吝，终吉。","白贲，无咎。"],"eli5":{"headline":"给作品化个淡妆：好看重要，真材实料更重要","scene":"夕阳余晖照在山脚（山下有火），把草木染得特别漂亮。但最高境界反而是干干净净的「白贲」。","advice":"适度包装、讲究美感能加分，但千万别花里胡哨盖过本质；真诚朴素才最耐看。"},"cuo":47,"zong":21,"hu":40,"zhi":[52,26,27,30,37,36],"palace":"艮","palaceIdx":2,"element":"土","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":23,"name":"剥","full":"山地剥","pinyin":"Bō","en":"Splitting Apart","upper":"艮","lower":"坤","bits":"000001","unicode":"䷖","section":"上经","yangCount":1,"guaci":"不利有攸往。","daxiang":"山附于地，剥；上以厚下安宅。","summary":"群阴剥阳，仅余硕果，宜顺止静守、厚下安宅，待剥极而复。","lines":["剥床以足，蔑贞凶。","剥床以辨，蔑贞凶。","剥之，无咎。","剥床以肤，凶。","贯鱼以宫人宠，无不利。","硕果不食，君子得舆，小人剥庐。"],"eli5":{"headline":"秋天落叶归根：守住枝头最后一颗好果子","scene":"五条阴爻把最上面那条阳爻托在山顶，就像冬天快到了，叶子一片片剥落，树梢还留着一颗硕大的果实。","advice":"遇到低谷或资源缩水时别硬拼！先把根基护好，留住最核心的种子（硕果不食），春天迟早会回来。"},"cuo":43,"zong":24,"hu":2,"zhi":[27,4,52,35,20,2],"palace":"乾","palaceIdx":0,"element":"金","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":24,"name":"复","full":"地雷复","pinyin":"Fù","en":"Return","upper":"坤","lower":"震","bits":"100000","unicode":"䷗","section":"上经","yangCount":1,"guaci":"亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。","daxiang":"雷在地中，复；先王以至日闭关，商旅不行，后不省方。","summary":"一阳来复，冬至生机初动，七日来复，宜静养微阳、改过迁善。","lines":["不远复，无祗悔，元吉。","休复，吉。","频复，厉无咎。","中行独复。","敦复，无悔。","迷复，凶，有灾眚。用行师，终有大败，以其国君凶，至于十年不克征。"],"eli5":{"headline":"冬至后的第一缕阳光：触底反弹，重新出发","scene":"厚厚的大地下面，第一道阳气像春雷一样悄悄苏醒了（一阳来复），坏运气走到头，新循环开始了。","advice":"刚发现走偏时马上掉头（不远复）最省力！新芽还很娇嫩，先静静保护它长大，别急着折腾。"},"cuo":44,"zong":23,"hu":2,"zhi":[2,19,36,51,3,27],"palace":"坤","palaceIdx":6,"element":"土","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":25,"name":"无妄","full":"天雷无妄","pinyin":"Wú Wàng","en":"Innocence","upper":"乾","lower":"震","bits":"100111","unicode":"䷘","section":"上经","yangCount":4,"guaci":"元，亨，利，贞。其匪正有眚，不利有攸往。","daxiang":"天下雷行，物与无妄；先王以茂对时育万物。","summary":"顺天而动，真诚无妄，守正则亨，稍涉私妄即生灾眚。","lines":["无妄，往吉。","不耕获，不菑畲，则利有攸往。","无妄之灾，或系之牛，行人之得，邑人之灾。","可贞，无咎。","无妄之疾，勿药有喜。","无妄，行有眚，无攸利。"],"eli5":{"headline":"不投机取巧：老老实实走正道","scene":"天空响起惊雷，万物顺应自然规律生长，没有半点虚伪和歪心思。","advice":"专心做好该做的事，别整天想着不劳而获；偶尔遇到倒霉事（无妄之灾）也别乱阵脚，守住本心就行。"},"cuo":46,"zong":26,"hu":53,"zhi":[12,10,13,42,21,17],"palace":"巽","palaceIdx":4,"element":"木","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":26,"name":"大畜","full":"山天大畜","pinyin":"Dà Xù","en":"Great Taming","upper":"艮","lower":"乾","bits":"111001","unicode":"䷙","section":"上经","yangCount":4,"guaci":"利贞，不家食吉，利涉大川。","daxiang":"天在山中，大畜；君子以多识前言往行，以畜其德。","summary":"天在山中，厚积博蓄，多识前言往行以养大德，蓄极则通。","lines":["有厉，利已。","舆说輹。","良马逐，利艰贞。曰闲舆卫，利有攸往。","童牛之牿，元吉。","豮豕之牙，吉。","何天之衢，亨。"],"eli5":{"headline":"把大本事攒在肚子里：厚积薄发","scene":"一座大山把浩瀚的天空之气稳稳蓄在里面（天在山中），就像学霸默默读了好多书、练了好多本领。","advice":"多看前人的经验和好书，把实力攒足了，到时候一出手就能走上康庄大道（何天之衢）。"},"cuo":45,"zong":25,"hu":54,"zhi":[18,22,41,14,9,11],"palace":"艮","palaceIdx":2,"element":"土","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":27,"name":"颐","full":"山雷颐","pinyin":"Yí","en":"Nourishment","upper":"艮","lower":"震","bits":"100001","unicode":"䷚","section":"上经","yangCount":2,"guaci":"贞吉。观颐，自求口实。","daxiang":"山下有雷，颐；君子以慎言语，节饮食。","summary":"上止下动如颐口，养正为吉，慎言语、节饮食，自食其力。","lines":["舍尔灵龟，观我朵颐，凶。","颠颐，拂经，于丘颐，征凶。","拂颐，贞凶，十年勿用，无攸利。","颠颐，吉，虎视眈眈，其欲逐逐，无咎。","拂经，居贞吉，不可涉大川。","由颐，厉吉，利涉大川。"],"eli5":{"headline":"管住嘴、吃好饭：好好滋养自己","scene":"上下两条实线、中间四条虚线，长得就像一张张开的嘴巴！「颐」就是脸颊和养育的意思。","advice":"每天两件大事：说话要谨慎别伤人（慎言语），饮食作息要节制健康（节饮食），靠自己养活自己最踏实。"},"cuo":28,"zong":27,"hu":2,"zhi":[23,41,22,21,42,24],"palace":"巽","palaceIdx":4,"element":"木","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":28,"name":"大过","full":"泽风大过","pinyin":"Dà Guò","en":"Preponderance of the Great","upper":"兑","lower":"巽","bits":"011110","unicode":"䷛","section":"上经","yangCount":4,"guaci":"栋桡，利有攸往，亨。","daxiang":"泽灭木，大过；君子以独立不惧，遁世无闷。","summary":"阳过本末弱，如栋梁承重而曲，当以非凡魄力独立不惧、力挽狂澜。","lines":["藉用白茅，无咎。","枯杨生稊，老夫得其女妻，无不利。","栋桡，凶。","栋隆，吉；有它吝。","枯杨生华，老妇得其士夫，无咎无誉。","过涉灭顶，凶，无咎。"],"eli5":{"headline":"大梁压弯了：非常时期要有大魄力","scene":"中间四条阳爻特别重，两头只有两条细细的阴爻撑着，就像一根大木梁中间快压弯了，湖水都快淹过树顶。","advice":"普通办法已经不管用了，需要你鼓起勇气、独立判断，敢于在关键时刻扛起重担或果断转型。"},"cuo":27,"zong":28,"hu":1,"zhi":[43,31,47,48,32,44],"palace":"震","palaceIdx":3,"element":"木","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":29,"name":"坎","full":"坎为水","pinyin":"Kǎn","en":"The Abysmal","upper":"坎","lower":"坎","bits":"010010","unicode":"䷜","section":"上经","yangCount":2,"guaci":"习坎，有孚，维心亨，行有尚。","daxiang":"水洊至，习坎；君子以常德行，习教事。","summary":"重险相连，水流不盈，唯以诚信维心、常修德行，方能出险。","lines":["习坎，入于坎窞，凶。","坎有险，求小得。","来之坎坎，险且枕，入于坎窞，勿用。","樽酒簋贰，用缶，纳约自牖，终无咎。","坎不盈，祗既平，无咎。","系用徽纆，置于丛棘，三岁不得，凶。"],"eli5":{"headline":"两道深沟接连出现：像流水一样永不放弃","scene":"上面是水，下面还是水，一个坑接着一个坑（习坎）。但水从不抱怨，填满一个坑就继续往前流。","advice":"遇到连环难题时，慌乱只会掉得更深。保持内心真诚稳定，一点点把眼前的小关口填平，总能走出险境。"},"cuo":30,"zong":29,"hu":27,"zhi":[60,8,48,47,7,59],"palace":"坎","palaceIdx":1,"element":"水","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":30,"name":"离","full":"离为火","pinyin":"Lí","en":"The Clinging","upper":"离","lower":"离","bits":"101101","unicode":"䷝","section":"上经","yangCount":4,"guaci":"利贞，亨。畜牝牛，吉。","daxiang":"明两作，离；大人以继明照于四方。","summary":"重明丽正，柔顺中正，如日月丽天、继明照于四方。","lines":["履错然，敬之无咎。","黄离，元吉。","日昃之离，不鼓缶而歌，则大耋之嗟，凶。","突如其来如，焚如，死如，弃如。","出涕沱若，戚嗟若，吉。","王用出征，有嘉折首，获匪其丑，无咎。"],"eli5":{"headline":"两团火焰互相照亮：找到值得依靠的灯塔","scene":"上面是火，下面也是火，火焰本身没有固定形状，必须依附在木柴上才能一直发光发热。","advice":"找对值得信赖的平台、老师或信念（「丽于正」），让自己持续发光，但别一时冲动烧得太猛（突如其来）。"},"cuo":29,"zong":30,"hu":28,"zhi":[56,14,21,22,13,55],"palace":"离","palaceIdx":5,"element":"火","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":31,"name":"咸","full":"泽山咸","pinyin":"Xián","en":"Influence","upper":"兑","lower":"艮","bits":"001110","unicode":"䷞","section":"下经","yangCount":3,"guaci":"亨，利贞，取女吉。","daxiang":"山上有泽，咸；君子以虚受人。","summary":"下经之首，少男少女相感，无心之感最为至诚，以虚受人。","lines":["咸其拇。","咸其腓，凶，居吉。","咸其股，执其随，往吝。","贞吉悔亡，憧憧往来，朋从尔思。","咸其脢，无悔。","咸其辅、颊、舌。"],"eli5":{"headline":"心有灵犀：空出杯子才能装进别人的心意","scene":"高山顶上有一汪清澈的湖水（山上有泽），山脚和湖水自然滋润感应——「咸」就是没有私心的感动。","advice":"想真正打动别人或听懂别人，先把偏见倒空（以虚受人），真心换真心最管用。"},"cuo":41,"zong":32,"hu":44,"zhi":[49,28,45,39,62,33],"palace":"兑","palaceIdx":7,"element":"金","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":32,"name":"恒","full":"雷风恒","pinyin":"Héng","en":"Duration","upper":"震","lower":"巽","bits":"011100","unicode":"䷟","section":"下经","yangCount":3,"guaci":"亨，无咎，利贞，利有攸往。","daxiang":"雷风，恒；君子以立不易方。","summary":"雷风相与，持久常道，守正立不易方，而又随时变易以恒久。","lines":["浚恒，贞凶，无攸利。","悔亡。","不恒其德，或承之羞，贞吝。","田无禽。","恒其德，贞，妇人吉，夫子凶。","振恒，凶。"],"eli5":{"headline":"雷风相伴：把好习惯坚持一辈子","scene":"雷声一响、清风就来，它们默契配合、长长久久。「恒」不是死板不变，而是大方向不动摇、小方法随时调。","advice":"三分钟热度很难成事；选定一个正确目标，稳稳坚持下去，时间会给你最大的复利。"},"cuo":42,"zong":31,"hu":43,"zhi":[34,62,40,46,28,50],"palace":"震","palaceIdx":3,"element":"木","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":33,"name":"遁","full":"天山遁","pinyin":"Dùn","en":"Retreat","upper":"乾","lower":"艮","bits":"001111","unicode":"䷠","section":"下经","yangCount":4,"guaci":"亨，小利贞。","daxiang":"天下有山，遁；君子以远小人，不恶而严。","summary":"阴渐浸长，知机而退，以退为进，远小人而不恶而严。","lines":["遁尾，厉，勿用有攸往。","执之用黄牛之革，莫之胜说。","系遁，有疾厉，畜臣妾吉。","好遁，君子吉，小人否。","嘉遁，贞吉。","肥遁，无不利。"],"eli5":{"headline":"三十六计走为上：聪明人的主动撤退","scene":"辽阔的天空下面矗立着大山，下面两条阴爻正在往上爬，环境在变差，但你还完全有主动权。","advice":"退一步不是认输，是战略转移！趁局势还没恶化时体面离开是非圈，保持距离但不必撕破脸（不恶而严）。"},"cuo":19,"zong":34,"hu":44,"zhi":[13,44,12,53,56,31],"palace":"乾","palaceIdx":0,"element":"金","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":34,"name":"大壮","full":"雷天大壮","pinyin":"Dà Zhuàng","en":"Great Power","upper":"震","lower":"乾","bits":"111100","unicode":"䷡","section":"下经","yangCount":4,"guaci":"利贞。","daxiang":"雷在天上，大壮；君子以非礼弗履。","summary":"四阳壮盛，声势浩大，壮不可恃，非礼弗履、以正节刚则吉。","lines":["壮于趾，征凶，有孚。","贞吉。","小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。","贞吉悔亡，藩决不羸，壮于大舆之輹。","丧羊于易，无悔。","羝羊触藩，不能退，不能遂，无攸利，艰则吉。"],"eli5":{"headline":"力气大到爆棚：小心别像公羊撞篱笆","scene":"雷声在天上轰隆隆作响，四条阳爻气势惊人！但如果光凭蛮力乱冲，就像公羊一头撞进篱笆把角卡住（羝羊触藩）。","advice":"实力强的时候最容易头脑发热！用规矩和理性管住冲动（非礼弗履），力量才不会伤到自己。"},"cuo":20,"zong":33,"hu":43,"zhi":[32,55,54,11,43,14],"palace":"坤","palaceIdx":6,"element":"土","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":35,"name":"晋","full":"火地晋","pinyin":"Jìn","en":"Progress","upper":"离","lower":"坤","bits":"000101","unicode":"䷢","section":"下经","yangCount":2,"guaci":"康侯用锡马蕃庶，昼日三接。","daxiang":"明出地上，晋；君子以自昭明德。","summary":"日出地上，光明进升，顺而丽明，自昭明德而受赏拔。","lines":["晋如摧如，贞吉。罔孚，裕无咎。","晋如愁如，贞吉。受兹介福，于其王母。","众允，悔亡。","晋如鼫鼠，贞厉。","悔亡，失得勿恤，往吉，无不利。","晋其角，维用伐邑，厉吉无咎，贞吝。"],"eli5":{"headline":"日出东方：努力被看见，一路升级打怪","scene":"火红的太阳从大地缓缓升起（明出地上），越来越亮，就像你的才华终于被伯乐发现，一天接连受到嘉奖。","advice":"大方展现自己的光明品德和实力，保持谦和顺畅的协作态度，上升期别计较眼前的小得失。"},"cuo":5,"zong":36,"hu":39,"zhi":[21,64,56,23,12,16],"palace":"乾","palaceIdx":0,"element":"金","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":36,"name":"明夷","full":"地火明夷","pinyin":"Míng Yí","en":"Darkening of the Light","upper":"坤","lower":"离","bits":"101000","unicode":"䷣","section":"下经","yangCount":2,"guaci":"利艰贞。","daxiang":"明入地中，明夷；君子以莅众，用晦而明。","summary":"日入地中，光明受创，处暗世当内文明而外柔顺，用晦而明。","lines":["明夷于飞，垂其翼。君子于行，三日不食，有攸往，主人有言。","明夷，夷于左股，用拯马壮，吉。","明夷于南狩，得其大首，不可疾贞。","入于左腹，获明夷之心，于出门庭。","箕子之明夷，利贞。","不明晦，初登于天，后入于地。"],"eli5":{"headline":"太阳落到地下：逆境里把光芒藏在心里","scene":"太阳沉入大地下面（明入地中），外面一片漆黑，环境不太友好，太耀眼反而容易招嫉妒受伤害。","advice":"低谷期学会「外柔内明」：表面低调保护自己，心里依然保持清醒和希望，静静熬过黑夜。"},"cuo":6,"zong":35,"hu":40,"zhi":[15,11,24,55,63,22],"palace":"坎","palaceIdx":1,"element":"水","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":37,"name":"家人","full":"风火家人","pinyin":"Jiā Rén","en":"The Family","upper":"巽","lower":"离","bits":"101011","unicode":"䷤","section":"下经","yangCount":4,"guaci":"利女贞。","daxiang":"风自火出，家人；君子以言有物，而行有恒。","summary":"风自火出，由内及外，正家而天下定，言有物、行有恒。","lines":["闲有家，悔亡。","无攸遂，在中馈，贞吉。","家人嗃嗃，悔厉吉；妇子嘻嘻，终吝。","富家，大吉。","王假有家，勿恤，吉。","有孚威如，终吉。"],"eli5":{"headline":"先管好家里这一亩三分地","scene":"风从温暖的炉火里吹出来（风自火出），由内向外扩散。家里和睦有规矩，外面的事业才稳得住。","advice":"说话实在不吹牛（言有物），做事靠谱有恒心（行有恒），把身边的核心小团队和家庭经营好。"},"cuo":40,"zong":38,"hu":64,"zhi":[53,9,42,13,22,63],"palace":"巽","palaceIdx":4,"element":"木","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":38,"name":"睽","full":"火泽睽","pinyin":"Kuí","en":"Opposition","upper":"离","lower":"兑","bits":"110101","unicode":"䷥","section":"下经","yangCount":4,"guaci":"小事吉。","daxiang":"上火下泽，睽；君子以同而异。","summary":"火炎上、泽润下，乖违相异，宜求同存异、化解猜疑以合通。","lines":["悔亡，丧马勿逐，自复；见恶人，无咎。","遇主于巷，无咎。","见舆曳，其牛掣，其人天且劓，无初有终。","睽孤，遇元夫，交孚，厉无咎。","悔亡，厥宗噬肤，往何咎。","睽孤，见豕负涂，载鬼一车，先张之弧，后说之弧，匪寇婚媾，往遇雨则吉。"],"eli5":{"headline":"火往上窜、水往下流：求同存异的艺术","scene":"火和泽性格完全相反，一个爱往上升、一个爱往下润，在一起难免看彼此不顺眼，甚至闹出误会。","advice":"不必强求所有人都跟你一模一样！大事先搁置，从小事上找共同点，解开猜疑，冤家也能变搭档。"},"cuo":39,"zong":37,"hu":63,"zhi":[64,21,14,41,10,54],"palace":"艮","palaceIdx":2,"element":"土","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":39,"name":"蹇","full":"水山蹇","pinyin":"Jiǎn","en":"Obstruction","upper":"坎","lower":"艮","bits":"001010","unicode":"䷦","section":"下经","yangCount":2,"guaci":"利西南，不利东北；利见大人，贞吉。","daxiang":"山上有水，蹇；君子以反身修德。","summary":"前险后止，步履维艰，见险能止为智，宜反身修德、求助贤明。","lines":["往蹇，来誉。","王臣蹇蹇，匪躬之故。","往蹇，来反。","往蹇，来连。","大蹇，朋来。","往蹇，来硕，吉，利见大人。"],"eli5":{"headline":"前面是深水、后面是高山：先停下来想想","scene":"山顶上积着险水，往前走有危险，往后退又被山挡住，就像走路扭了脚、寸步难行。","advice":"卡死的时候硬闯最危险！果断停下来复盘自己哪里能改进（反身修德），同时找靠谱的前辈帮一把。"},"cuo":38,"zong":40,"hu":64,"zhi":[63,48,8,31,15,53],"palace":"兑","palaceIdx":7,"element":"金","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":40,"name":"解","full":"雷水解","pinyin":"Xiè","en":"Deliverance","upper":"震","lower":"坎","bits":"010100","unicode":"䷧","section":"下经","yangCount":2,"guaci":"利西南，无所往，其来复吉。有攸往，夙吉。","daxiang":"雷雨作，解；君子以赦过宥罪。","summary":"雷雨交作，险难舒解，宜宽仁赦过、及早行动以复常轨。","lines":["无咎。","田获三狐，得黄矢，贞吉。","负且乘，致寇至，贞吝。","解而拇，朋至斯孚。","君子维有解，吉，有孚于小人。","公用射隼于高墉之上，获之，无不利。"],"eli5":{"headline":"一场雷阵雨过后：烦恼终于散开了","scene":"闷热过后雷雨痛快地下了一场（雷雨作），积压已久的压力和误会一下子舒展开来。","advice":"困难解除了就别再翻旧账，宽容一点（赦过宥罪）；如果有需要收尾的事，趁早快刀斩乱麻。"},"cuo":37,"zong":39,"hu":63,"zhi":[54,16,32,7,47,64],"palace":"震","palaceIdx":3,"element":"木","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":41,"name":"损","full":"山泽损","pinyin":"Sǔn","en":"Decrease","upper":"艮","lower":"兑","bits":"110001","unicode":"䷨","section":"下经","yangCount":3,"guaci":"有孚，元吉，无咎，可贞，利有攸往。曷之用，二簋可用享。","daxiang":"山下有泽，损；君子以惩忿窒欲。","summary":"损下益上，贵在诚信得时，修身以惩忿窒欲为要，简朴亦可致敬。","lines":["已事遄往，无咎，酌损之。","利贞，征凶，弗损益之。","三人行，则损一人；一人行，则得其友。","损其疾，使遄有喜，无咎。","或益之十朋之龟，弗克违，元吉。","弗损益之，无咎，贞吉，利有攸往，得臣无家。"],"eli5":{"headline":"学会做减法：少一点脾气和贪心","scene":"山脚下有一片湖泽，把多余的水分流出去滋养高山，看似「减少」了，其实让整体更健康轻盈。","advice":"成长往往从做减法开始：管住坏脾气（惩忿）、砍掉没必要的欲望（窒欲），诚心比排场更值钱。"},"cuo":31,"zong":42,"hu":24,"zhi":[4,27,26,38,61,19],"palace":"艮","palaceIdx":2,"element":"土","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":42,"name":"益","full":"风雷益","pinyin":"Yì","en":"Increase","upper":"巽","lower":"震","bits":"100011","unicode":"䷩","section":"下经","yangCount":3,"guaci":"利有攸往，利涉大川。","daxiang":"风雷，益；君子以见善则迁，有过则改。","summary":"损上益下，民说无疆，风雷相助，君子见善则迁、有过则改。","lines":["利用为大作，元吉，无咎。","或益之十朋之龟，弗克违，永贞吉。王用享于帝，吉。","益之用凶事，无咎。有孚中行，告公用圭。","中行，告公从，利用为依迁国。","有孚惠心，勿问元吉，有孚惠我德。","莫益之，或击之，立心勿恒，凶。"],"eli5":{"headline":"风助雷势：帮别人也是在成就自己","scene":"狂风吹着惊雷，彼此加速（风雷益）。上面主动让利给下面，大家干劲十足，好事越滚越大。","advice":"看到别人的优点马上学（见善则迁），发现自己的错马上改（有过则改），这是最快变强的方法。"},"cuo":32,"zong":41,"hu":23,"zhi":[20,61,37,25,27,3],"palace":"巽","palaceIdx":4,"element":"木","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":43,"name":"夬","full":"泽天夬","pinyin":"Guài","en":"Breakthrough","upper":"兑","lower":"乾","bits":"111110","unicode":"䷪","section":"下经","yangCount":5,"guaci":"扬于王庭，孚号，有厉，告自邑，不利即戎，利有攸往。","daxiang":"泽上于天，夬；君子以施禄及下，居德则忌。","summary":"五阳决一阴，公开声讨而不轻用武力，戒骄躁，施禄及下。","lines":["壮于前趾，往不胜为咎。","惕号，莫夜有戎，勿恤。","壮于頄，有凶。君子夬夬，独行遇雨，若濡有愠，无咎。","臀无肤，其行次且。牵羊悔亡，闻言不信。","苋陆夬夬，中行无咎。","无号，终有凶。"],"eli5":{"headline":"五对一的大决战：光明正大做决定","scene":"五条阳爻一路往上推，只剩最上面一条阴爻。就像湖水涨满天际，马上要冲破最后的堤坝。","advice":"该下决心时要公开透明、讲清道理，但别因为占优势就骄傲蛮干，记得把成果分享给大家。"},"cuo":23,"zong":44,"hu":1,"zhi":[28,49,58,5,34,1],"palace":"坤","palaceIdx":6,"element":"土","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":44,"name":"姤","full":"天风姤","pinyin":"Gòu","en":"Coming to Meet","upper":"乾","lower":"巽","bits":"011111","unicode":"䷫","section":"下经","yangCount":5,"guaci":"女壮，勿用取女。","daxiang":"天下有风，姤；后以施命诰四方。","summary":"一阴初生于五阳之下，不期而遇，须防微杜渐、施命诰四方。","lines":["系于金柅，贞吉，有攸往，见凶，羸豕孚蹢躅。","包有鱼，无咎，不利宾。","臀无肤，其行次且，厉，无大咎。","包无鱼，起凶。","以杞包瓜，含章，有陨自天。","姤其角，吝，无咎。"],"eli5":{"headline":"不期而遇：注意脚下冒出的小苗头","scene":"五条阳爻下面悄悄钻出一条阴爻，像大风吹过天下带来的意外相遇，看似不起眼，后劲却很大。","advice":"突然冒出的诱惑或小隐患，要在它还小的时候就看清楚、管住边界，别等失控了才后悔。"},"cuo":24,"zong":43,"hu":1,"zhi":[1,33,6,57,50,28],"palace":"乾","palaceIdx":0,"element":"金","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":45,"name":"萃","full":"泽地萃","pinyin":"Cuì","en":"Gathering Together","upper":"兑","lower":"坤","bits":"000110","unicode":"䷬","section":"下经","yangCount":2,"guaci":"亨。王假有庙，利见大人，亨，利贞。用大牲吉，利有攸往。","daxiang":"泽上于地，萃；君子以除戎器，戒不虞。","summary":"泽聚于地，人心凝聚，聚众必立核心、严戒备，除戎器以戒不虞。","lines":["有孚不终，乃乱乃萃，若号，一握为笑，勿恤，往无咎。","引吉，无咎，孚乃利用禴。","萃如嗟如，无攸利，往无咎，小吝。","大吉，无咎。","萃有位，无咎。匪孚，元永贞，悔亡。","赍咨涕洟，无咎。"],"eli5":{"headline":"人气爆棚的大聚会：越热闹越要讲安全","scene":"水汇聚在大地上形成大湖（泽上于地），人流、资金、资源全都聚在一起，热热闹闹。","advice":"人多力量大，但也容易乱！必须有明确的核心主心骨，并提前做好应急预案（除戎器，戒不虞）。"},"cuo":26,"zong":46,"hu":53,"zhi":[17,47,31,8,16,12],"palace":"兑","palaceIdx":7,"element":"金","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":46,"name":"升","full":"地风升","pinyin":"Shēng","en":"Pushing Upward","upper":"坤","lower":"巽","bits":"011000","unicode":"䷭","section":"下经","yangCount":2,"guaci":"元亨，用见大人，勿恤，南征吉。","daxiang":"地中生木，升；君子以顺德，积小以高大。","summary":"地中生木，柔顺渐进，顺德积小以高大，循序上升则亨通。","lines":["允升，大吉。","孚乃利用禴，无咎。","升虚邑。","王用亨于岐山，吉，无咎。","贞吉，升阶。","冥升，利于不息之贞。"],"eli5":{"headline":"地下小树苗一寸寸往上长","scene":"泥土里藏着一棵小树苗（地中生木），看不见它一夜暴涨，但它每天都在踏实往上顶。","advice":"别羡慕一夜爆红，像小树一样每天进步一点点（积小以高大），稳扎稳打自然会越升越高。"},"cuo":25,"zong":45,"hu":54,"zhi":[11,15,7,32,48,18],"palace":"震","palaceIdx":3,"element":"木","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":47,"name":"困","full":"泽水困","pinyin":"Kùn","en":"Oppression","upper":"兑","lower":"坎","bits":"010110","unicode":"䷮","section":"下经","yangCount":3,"guaci":"亨，贞，大人吉，无咎，有言不信。","daxiang":"泽无水，困；君子以致命遂志。","summary":"泽水漏竭，穷困窘迫，唯大人守正不屈、致命遂志，方能困而不失其亨。","lines":["臀困于株木，入于幽谷，三岁不觌。","困于酒食，朱绂方来，利用享祀，征凶，无咎。","困于石，据于蒺藜，入于其宫，不见其妻，凶。","来徐徐，困于金车，吝，有终。","劓刖，困于赤绂，乃徐有说，利用祭祀。","困于葛藟，于臲卼，曰动悔。有悔，征吉。"],"eli5":{"headline":"湖水漏干了：穷困时最见真本事","scene":"水漏到了湖泽下面（泽无水），干巴巴的，说话没人信、到处碰壁，是人生最憋屈的时刻之一。","advice":"越是解释没人听，越别抱怨！把力气省下来守住志气和底线，用行动一步步走出低谷。"},"cuo":22,"zong":48,"hu":37,"zhi":[58,45,28,29,40,6],"palace":"兑","palaceIdx":7,"element":"金","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":48,"name":"井","full":"水风井","pinyin":"Jǐng","en":"The Well","upper":"坎","lower":"巽","bits":"011010","unicode":"䷯","section":"下经","yangCount":3,"guaci":"改邑不改井，无丧无得，往来井井。汔至，亦未繘井，羸其瓶，凶。","daxiang":"木上有水，井；君子以劳民劝相。","summary":"改邑不改井，源泉常在，泽及众民，唯须修治不辍、功成于终。","lines":["井泥不食，旧井无禽。","井谷射鲋，瓮敝漏。","井渫不食，为我心恻，可用汲，王明，并受其福。","井甃，无咎。","井冽，寒泉食。","井收勿幕，有孚元吉。"],"eli5":{"headline":"一口老水井：村子会搬走，好水井永远有用","scene":"木桶放进井里打起清冽的井水（木上有水）。不管周围怎么变，只要井水清甜、绳子够长，大家都会来打水。","advice":"把自己打磨成一口「好井」——具备别人真正需要的硬本领，而且别在快打上水时把桶摔了（功亏一篑）。"},"cuo":21,"zong":47,"hu":38,"zhi":[5,39,29,28,46,57],"palace":"震","palaceIdx":3,"element":"木","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":49,"name":"革","full":"泽火革","pinyin":"Gé","en":"Revolution","upper":"兑","lower":"离","bits":"101110","unicode":"䷰","section":"下经","yangCount":4,"guaci":"巳日乃孚，元亨，利贞，悔亡。","daxiang":"泽中有火，革；君子以治历明时。","summary":"水火相息，革故鼎新，顺天应人、审时取信而后变革，悔亡元亨。","lines":["巩用黄牛之革。","巳日乃革之，征吉，无咎。","征凶，贞厉。革言三就，有孚。","悔亡，有孚改命，吉。","大人虎变，未占有孚。","君子豹变，小人革面，征凶，居贞吉。"],"eli5":{"headline":"水火不容触发大变革：旧的不去，新的不来","scene":"湖水下面烧着火（泽中有火），水要灭火、火要烧干水，老格局撑不下去了，必须彻底换新！","advice":"改革不能拍脑袋，要等时机成熟、大家形成共识（巳日乃孚）再动手，革掉旧毛病就能迎来新生。"},"cuo":4,"zong":50,"hu":44,"zhi":[31,43,17,63,55,13],"palace":"坎","palaceIdx":1,"element":"水","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":50,"name":"鼎","full":"火风鼎","pinyin":"Dǐng","en":"The Cauldron","upper":"离","lower":"巽","bits":"011101","unicode":"䷱","section":"下经","yangCount":4,"guaci":"元吉，亨。","daxiang":"木上有火，鼎；君子以正位凝命。","summary":"革故之后以鼎立新，烹饪养贤，稳重端正，正位凝命。","lines":["鼎颠趾，利出否，得妾以其子，无咎。","鼎有实，我仇有疾，不我能即，吉。","鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。","鼎折足，覆公餗，其形渥，凶。","鼎黄耳金铉，利贞。","鼎玉铉，大吉，无不利。"],"eli5":{"headline":"大鼎炖出好菜：变革之后立起新规矩","scene":"木柴在下面烧，火焰在上面煮（木上有火），古代大鼎既用来做美食，也是国家稳固的象征。","advice":"破旧之后要立新！把制度立稳、把人才聚齐、端正位置，才能把新成果稳稳端住。"},"cuo":3,"zong":49,"hu":43,"zhi":[14,56,64,18,44,32],"palace":"离","palaceIdx":5,"element":"火","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":51,"name":"震","full":"震为雷","pinyin":"Zhèn","en":"The Arousing","upper":"震","lower":"震","bits":"100100","unicode":"䷲","section":"下经","yangCount":2,"guaci":"亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。","daxiang":"洊雷，震；君子以恐惧修省。","summary":"重雷震动，临惊不乱、不丧匕鬯，以恐惧修省化震为亨。","lines":["震来虩虩，后笑言哑哑，吉。","震来厉，亿丧贝，跻于九陵，勿逐，七日得。","震苏苏，震行无眚。","震遂泥。","震往来厉，亿无丧，有事。","震索索，视矍矍，征凶。震不于其躬，于其邻，无咎。婚媾有言。"],"eli5":{"headline":"轰隆两声惊雷：吓一跳没关系，别手抖打翻碗","scene":"一道雷接着一道雷，吓得大家脸色发白，但真正有定力的人手里端着重要器物一滴都没洒（不丧匕鬯）。","advice":"突发意外来了别慌！先稳住呼吸，把突发事件当成一次警钟，反思改进后反而会因祸得福。"},"cuo":57,"zong":52,"hu":39,"zhi":[16,54,55,24,17,21],"palace":"震","palaceIdx":3,"element":"木","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":52,"name":"艮","full":"艮为山","pinyin":"Gèn","en":"Keeping Still","upper":"艮","lower":"艮","bits":"001001","unicode":"䷳","section":"下经","yangCount":2,"guaci":"艮其背，不获其身，行其庭，不见其人，无咎。","daxiang":"兼山，艮；君子以思不出其位。","summary":"重山笃实，当止则止、当行则行，动静不失其时，思不出其位。","lines":["艮其趾，无咎，利永贞。","艮其腓，不拯其随，其心不快。","艮其限，列其夤，厉薰心。","艮其身，无咎。","艮其辅，言有序，悔亡。","敦艮，吉。"],"eli5":{"headline":"两座大山稳稳立着：该停就停的定力","scene":"一座山挨着一座山，稳如泰山。「艮」就是按暂停键——该冲的时候冲，该停的时候能立刻刹住车。","advice":"学会给大脑放空和设边界，别操心超出自己位置的事（思不出其位），静下来才能看清路。"},"cuo":58,"zong":51,"hu":40,"zhi":[22,18,23,56,53,15],"palace":"艮","palaceIdx":2,"element":"土","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":53,"name":"渐","full":"风山渐","pinyin":"Jiàn","en":"Development","upper":"巽","lower":"艮","bits":"001011","unicode":"䷴","section":"下经","yangCount":3,"guaci":"女归吉，利贞。","daxiang":"山上有木，渐；君子以居贤德善俗。","summary":"山木渐长，如鸿雁循序而进，不急不躁，居贤德以善民俗。","lines":["鸿渐于干，小子厉，有言，无咎。","鸿渐于磐，饮食衎衎，吉。","鸿渐于陆，夫征不复，妇孕不育，凶；利御寇。","鸿渐于木，或得其桷，无咎。","鸿渐于陵，妇三岁不孕，终莫之胜，吉。","鸿渐于阿，其羽可用为仪，吉。"],"eli5":{"headline":"大雁排着队慢慢飞高：循序渐进最稳妥","scene":"山坡上的大树慢慢长高，六爻就像大雁从水边→大石→陆地→树枝→山陵一步步往高处飞。","advice":"凡事都有顺序，跳级容易摔跤。按照步骤一步一个脚印往前走，最后一定能飞得高又稳。"},"cuo":54,"zong":54,"hu":64,"zhi":[37,57,20,33,52,39],"palace":"艮","palaceIdx":2,"element":"土","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":54,"name":"归妹","full":"雷泽归妹","pinyin":"Guī Mèi","en":"The Marrying Maiden","upper":"震","lower":"兑","bits":"110100","unicode":"䷵","section":"下经","yangCount":3,"guaci":"征凶，无攸利。","daxiang":"泽上有雷，归妹；君子以永终知敝。","summary":"悦以动而失位，轻进必凶，须明辨礼序、永终知敝。","lines":["归妹以娣，跛能履，征吉。","眇能视，利幽人之贞。","归妹以须，反归以娣。","归妹愆期，迟归有时。","帝乙归妹，其君之袂，不如其娣之袂良，月几望，吉。","女承筐无实，士刲羊无血，无攸利。"],"eli5":{"headline":"冲动做决定：先想好结局再上车","scene":"上面震动冲动、下面开心盲从，一拍脑袋就答应了一件不对等的事，后面很容易吃亏。","advice":"热情上头时先踩一脚刹车！想清楚长远后果（永终知敝），位置和规则没谈拢前别草率承诺。"},"cuo":53,"zong":53,"hu":63,"zhi":[40,51,34,19,58,38],"palace":"兑","palaceIdx":7,"element":"金","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":55,"name":"丰","full":"雷火丰","pinyin":"Fēng","en":"Abundance","upper":"震","lower":"离","bits":"101100","unicode":"䷶","section":"下经","yangCount":3,"guaci":"亨，王假之，勿忧，宜日中。","daxiang":"雷电皆至，丰；君子以折狱致刑。","summary":"明以动，盛大丰盈，如日中天而当戒盈虚消长，明断致刑。","lines":["遇其配主，虽旬无咎，往有尚。","丰其蔀，日中见斗，往得疑疾，有孚发若，吉。","丰其沛，日中见沫，折其右肱，无咎。","丰其蔀，日中见斗，遇其夷主，吉。","来章，有庆誉，吉。","丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。"],"eli5":{"headline":"正午十二点的太阳：最辉煌时记得留余地","scene":"雷电齐鸣、光芒万丈，事业和收获达到了最高峰，就像中午十二点太阳最亮的时候。","advice":"太阳过了中午就会慢慢西斜，月亮圆了就会开始缺。最风光时保持冷静和节制，别把福气一次耗光。"},"cuo":59,"zong":56,"hu":28,"zhi":[62,34,51,36,49,30],"palace":"坎","palaceIdx":1,"element":"水","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":56,"name":"旅","full":"火山旅","pinyin":"Lǚ","en":"The Wanderer","upper":"离","lower":"艮","bits":"001101","unicode":"䷷","section":"下经","yangCount":3,"guaci":"小亨，旅贞吉。","daxiang":"山上有火，旅；君子以明慎用刑，而不留狱。","summary":"山火行而不留，羁旅在外，宜柔顺谦明、守正处中，明慎而不久留。","lines":["旅琐琐，斯其所取灾。","旅即次，怀其资，得童仆贞。","旅焚其次，丧其童仆，贞厉。","旅于处，得其资斧，我心不快。","射雉，一矢亡，终以誉命。","鸟焚其巢，旅人先笑后号咷。丧牛于易，凶。"],"eli5":{"headline":"背着行囊在路上：客场作战要低调机灵","scene":"山头上的野火一路烧过去不会久留（山上有火），就像出门在外的旅人，人生地不熟。","advice":"在陌生的环境里别摆架子、别跟当地人硬杠，谦虚礼貌、守好随身家当，办完事就洒脱前行。"},"cuo":60,"zong":55,"hu":28,"zhi":[30,50,35,52,33,62],"palace":"离","palaceIdx":5,"element":"火","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":57,"name":"巽","full":"巽为风","pinyin":"Xùn","en":"The Gentle","upper":"巽","lower":"巽","bits":"011011","unicode":"䷸","section":"下经","yangCount":4,"guaci":"小亨，利有攸往，利见大人。","daxiang":"随风，巽；君子以申命行事。","summary":"重风顺入，无微不至，柔顺中正而有主见，申命行事。","lines":["进退，利武人之贞。","巽在床下，用史巫纷若，吉，无咎。","频巽，吝。","悔亡，田获三品。","贞吉悔亡，无不利。无初有终，先庚三日，后庚三日，吉。","巽在床下，丧其资斧，贞凶。"],"eli5":{"headline":"微风无孔不入：温柔坚持比硬碰硬更有力","scene":"一阵清风接着一阵清风，轻轻吹进每个角落，不吵不闹，却能把整片森林都吹动。","advice":"沟通和推进事情不一定非要大喊大叫，用柔和、耐心、持续的方式渗透，反而能赢得大家的支持。"},"cuo":51,"zong":58,"hu":38,"zhi":[9,53,59,44,18,48],"palace":"巽","palaceIdx":4,"element":"木","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":58,"name":"兑","full":"兑为泽","pinyin":"Duì","en":"The Joyous","upper":"兑","lower":"兑","bits":"110110","unicode":"䷹","section":"下经","yangCount":4,"guaci":"亨，利贞。","daxiang":"丽泽，兑；君子以朋友讲习。","summary":"两泽相连，互相滋益，和悦以正，朋友讲习则乐而不流。","lines":["和兑，吉。","孚兑，吉，悔亡。","来兑，凶。","商兑未宁，介疾有喜。","孚于剥，有厉。","引兑。"],"eli5":{"headline":"两片小湖连在一起：好朋友一起学习最开心","scene":"两个湖泽互相连通、互相补充水分，永远不会干涸，就像和好朋友一起聊天、切磋、共同进步。","advice":"保持好心情和好人缘，找一群爱学习、正能量的朋友一起成长（朋友讲习），快乐又长本事。"},"cuo":52,"zong":57,"hu":37,"zhi":[47,17,43,60,54,10],"palace":"兑","palaceIdx":7,"element":"金","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":59,"name":"涣","full":"风水涣","pinyin":"Huàn","en":"Dispersion","upper":"巽","lower":"坎","bits":"010011","unicode":"䷺","section":"下经","yangCount":3,"guaci":"亨。王假有庙，利涉大川，利贞。","daxiang":"风行水上，涣；先王以享于帝立庙。","summary":"风行水上，涣散冰释，散其私蔽而聚其人心，立庙凝神以涉大川。","lines":["用拯马壮，吉。","涣奔其机，悔亡。","涣其躬，无悔。","涣其群，元吉。涣有丘，匪夷所思。","涣汗其大号，涣王居，无咎。","涣其血，去逖出，无咎。"],"eli5":{"headline":"春风吹化冰面：解开心结，凝聚人心","scene":"大风吹过水面，水波散开（风行水上）。既能吹散僵硬的冰块和小团体的隔阂，也能把大家的目光聚到共同愿景上。","advice":"遇到僵局或人心涣散时，先打破封闭的小圈子，用更大的共同目标把大家重新凝聚起来。"},"cuo":55,"zong":60,"hu":27,"zhi":[61,20,57,6,4,29],"palace":"离","palaceIdx":5,"element":"火","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":60,"name":"节","full":"水泽节","pinyin":"Jié","en":"Limitation","upper":"坎","lower":"兑","bits":"110010","unicode":"䷻","section":"下经","yangCount":3,"guaci":"亨。苦节不可贞。","daxiang":"泽上有水，节；君子以制数度，议德行。","summary":"泽水有度，节制得中则甘节致亨，过苛苦节则不可常守。","lines":["不出户庭，无咎。","不出门庭，凶。","不节若，则嗟若，无咎。","安节，亨。","甘节，吉；往有尚。","苦节，贞凶，悔亡。"],"eli5":{"headline":"竹子有节才长得高：给自己定个舒服的规矩","scene":"湖泽上蓄着水，满了就会溢出来，所以要有堤坝和刻度来节制。但管得太死让人喘不过气（苦节）也长久不了。","advice":"自律不是折磨自己！定一套自己能开心坚持下来的节奏和预算（甘节），才能走得远。"},"cuo":56,"zong":59,"hu":27,"zhi":[29,3,5,58,19,61],"palace":"坎","palaceIdx":1,"element":"水","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":61,"name":"中孚","full":"风泽中孚","pinyin":"Zhōng Fú","en":"Inner Truth","upper":"巽","lower":"兑","bits":"110011","unicode":"䷼","section":"下经","yangCount":4,"guaci":"豚鱼吉，利涉大川，利贞。","daxiang":"泽上有风，中孚；君子以议狱缓死。","summary":"外实中虚，至诚感应，信及豚鱼，以仁恕之心议狱缓死。","lines":["虞吉，有它不燕。","鸣鹤在阴，其子和之，我有好爵，吾与尔靡之。","得敌，或鼓或罢，或泣或歌。","月几望，马匹亡，无咎。","有孚挛如，无咎。","翰音登于天，贞凶。"],"eli5":{"headline":"心里空净真诚：连小鱼小猪都能感受到你的真心","scene":"外面四条阳爻结实、中间两条阴爻空灵，像一颗诚实透明的心，也像一艘稳稳浮在水上的小木船。","advice":"套路只能管一时，发自内心的真诚能打动最难沟通的人（豚鱼吉），也能带你渡过大河。"},"cuo":62,"zong":61,"hu":27,"zhi":[59,42,9,10,41,60],"palace":"艮","palaceIdx":2,"element":"土","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":62,"name":"小过","full":"雷山小过","pinyin":"Xiǎo Guò","en":"Preponderance of the Small","upper":"震","lower":"艮","bits":"001100","unicode":"䷽","section":"下经","yangCount":2,"guaci":"亨，利贞，可小事，不可大事。飞鸟遗之音，不宜上，宜下，大吉。","daxiang":"山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。","summary":"小有过越，宜下不宜上，可小事不可大事，恭哀俭以守中。","lines":["飞鸟以凶。","过其祖，遇其妣；不及其君，遇其臣；无咎。","弗过防之，从或戕之，凶。","无咎，弗过遇之。往厉必戒，勿用永贞。","密云不雨，自我西郊，公弋取彼在穴。","弗过遇之，飞鸟离之，凶，是谓灾眚。"],"eli5":{"headline":"小鸟低飞最安全：做好手边的小事","scene":"中间两条阳爻像鸟身，上下四条阴爻像展开的小翅膀。小鸟还小，飞太高会被风吹翻，贴近地面反而安全。","advice":"现阶段适合把小事做到极致，不适合赌一把大的；为人处世多一点恭敬、节俭和谨慎。"},"cuo":61,"zong":62,"hu":28,"zhi":[55,32,16,15,31,56],"palace":"兑","palaceIdx":7,"element":"金","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":63,"name":"既济","full":"水火既济","pinyin":"Jì Jì","en":"After Completion","upper":"坎","lower":"离","bits":"101010","unicode":"䷾","section":"下经","yangCount":3,"guaci":"亨小，利贞，初吉终乱。","daxiang":"水在火上，既济；君子以思患而豫防之。","summary":"六爻皆当位，功业已成，然初吉终乱，必思患而豫防之。","lines":["曳其轮，濡其尾，无咎。","妇丧其茀，勿逐，七日得。","高宗伐鬼方，三年克之，小人勿用。","繻有衣袽，终日戒。","东邻杀牛，不如西邻之禴祭，实受其福。","濡其首，厉。"],"eli5":{"headline":"刚刚过河成功：最怕松懈掉链子","scene":"水在火上面（水火既济），就像锅里水烧开了、船刚靠岸，六条爻全都站在最标准的位置上，完美通关！","advice":"成功那一刻往往是新麻烦的起点（初吉终乱）。庆祝之余马上检查漏洞、提前防备，才能守住战果。"},"cuo":64,"zong":64,"hu":64,"zhi":[39,5,3,49,36,37],"palace":"坎","palaceIdx":1,"element":"水","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":64,"name":"未济","full":"火水未济","pinyin":"Wèi Jì","en":"Before Completion","upper":"离","lower":"坎","bits":"010101","unicode":"䷿","section":"下经","yangCount":3,"guaci":"亨，小狐汔济，濡其尾，无攸利。","daxiang":"火在水上，未济；君子以慎辨物居方。","summary":"六爻皆失位而相应，事犹未竟，生生不息，慎辨物居方以启新局。","lines":["濡其尾，吝。","曳其轮，贞吉。","未济，征凶，利涉大川。","贞吉，悔亡，震用伐鬼方，三年有赏于大国。","贞吉，无悔，君子之光，有孚，吉。","有孚于饮酒，无咎，濡其首，有孚失是。"],"eli5":{"headline":"小狐狸过河差最后一步：故事永远未完待续","scene":"火在水上面，互不干扰，小狐狸快走到对岸时不小心把尾巴沾湿了。《周易》故意用「未济」收尾，而不是「既济」。","advice":"世界没有真正的终点，每一次「还没完成」都意味着新的可能。看清现状、谨慎走好最后几步，新篇章就在前面！"},"cuo":63,"zong":63,"hu":63,"zhi":[38,35,50,4,6,40],"palace":"离","palaceIdx":5,"element":"火","rank":"三世","rankIdx":3,"shi":3,"ying":6}],"idioms":[{"id":"ziqiang","term":"自强不息","pinyin":"zì qiáng bù xī","gua":1,"cat":"修身","quote":"天行健，君子以自强不息。","source":"乾卦 · 大象传","highlight":"自强不息","note":"效法天体刚健运行不止，自觉努力向上、永不懈怠。"},{"id":"houde","term":"厚德载物","pinyin":"hòu dé zài wù","gua":2,"cat":"修身","quote":"地势坤，君子以厚德载物。","source":"坤卦 · 大象传","highlight":"厚德载物","note":"效法大地宽厚承载万物，以深厚德行包容万象。"},{"id":"qianlong","term":"潜龙勿用","pinyin":"qián lóng wù yòng","gua":1,"cat":"权变","quote":"初九：潜龙，勿用。","source":"乾卦 · 初九","highlight":"潜龙，勿用","note":"时机未熟之时宜深藏蓄势、潜心修养，切忌轻举妄动。"},{"id":"feilong","term":"飞龙在天","pinyin":"fēi lóng zài tiān","gua":1,"cat":"治世","quote":"九五：飞龙在天，利见大人。","source":"乾卦 · 九五","highlight":"飞龙在天","note":"德位兼备、大展宏图之盛境，利于得贤共济。"},{"id":"kanglong","term":"亢龙有悔","pinyin":"kàng lóng yǒu huǐ","gua":1,"cat":"哲理","quote":"上九：亢龙，有悔。","source":"乾卦 · 上九","highlight":"亢龙，有悔","note":"盛极必衰，居高不知进退存亡则必招致悔吝。"},{"id":"lvshuang","term":"履霜坚冰至","pinyin":"lǚ shuāng jiān bīng zhì","gua":2,"cat":"哲理","quote":"初六：履霜，坚冰至。","source":"坤卦 · 初六","highlight":"履霜，坚冰至","note":"脚踏薄霜便知严冬坚冰将至，喻见微知著、防微杜渐。"},{"id":"hanzhang","term":"含章可贞","pinyin":"hán zhāng kě zhēn","gua":2,"cat":"修身","quote":"六三：含章可贞。或从王事，无成有终。","source":"坤卦 · 六三","highlight":"含章可贞","note":"内蕴才华美德而不炫耀，守正待时，辅事不居功而有善终。"},{"id":"jinglun","term":"满腹经纶","pinyin":"mǎn fù jīng lún","gua":3,"cat":"治世","quote":"云雷，屯；君子以经纶。","source":"屯卦 · 大象传","highlight":"经纶","note":"原指整理丝缕，引申为筹划治理国家大事的才干与韬略。"},{"id":"busuzhike","term":"不速之客","pinyin":"bù sù zhī kè","gua":5,"cat":"权变","quote":"上六：入于穴，有不速之客三人来，敬之终吉。","source":"需卦 · 上六","highlight":"不速之客","note":"未经邀请而自行到来的客人；以敬意相待反而终获吉祥。"},{"id":"shichuyilv","term":"师出以律","pinyin":"shī chū yǐ lǜ","gua":7,"cat":"治世","quote":"初六：师出以律，否臧凶。","source":"师卦 · 初六","highlight":"师出以律","note":"出兵行事必以严明纪律为先，法度失范则纵胜亦凶。"},{"id":"miyunbuyu","term":"密云不雨","pinyin":"mì yún bù yǔ","gua":9,"cat":"哲理","quote":"小畜：亨。密云不雨，自我西郊。","source":"小畜 · 卦辞","highlight":"密云不雨","note":"乌云密布而雨尚未落，喻蓄势待发、条件犹差临门一脚。"},{"id":"fanmu","term":"夫妻反目","pinyin":"fū qī fǎn mù","gua":9,"cat":"权变","quote":"九三：舆说辐，夫妻反目。","source":"小畜 · 九三","highlight":"夫妻反目","note":"车辐脱落难以同行，喻关系失和、彼此背离。"},{"id":"lvhuwei","term":"履虎尾","pinyin":"lǚ hǔ wěi","gua":10,"cat":"权变","quote":"履虎尾，不咥人，亨。","source":"履卦 · 卦辞","highlight":"履虎尾","note":"踩踏虎尾般处境危殆，唯以敬慎和悦处之方能化险为夷。"},{"id":"pijitailai","term":"否极泰来","pinyin":"pǐ jí tài lái","gua":12,"cat":"哲理","quote":"上九：倾否，先否后喜。","source":"否卦 · 上九（泰否相综）","highlight":"先否后喜","note":"闭塞至极则转而通泰，体现《周易》物极必反、循环转化之理。"},{"id":"baosang","term":"系于苞桑","pinyin":"xì yú bāo sāng","gua":12,"cat":"治世","quote":"九五：休否，大人吉。其亡其亡，系于苞桑。","source":"否卦 · 九五","highlight":"系于苞桑","note":"常怀危亡忧患意识，事业便如系于深根茂盛的桑树般稳固。"},{"id":"eyangshan","term":"遏恶扬善","pinyin":"è è yáng shàn","gua":14,"cat":"治世","quote":"火在天上，大有；君子以遏恶扬善，顺天休命。","source":"大有 · 大象传","highlight":"遏恶扬善","note":"制止恶行、弘扬善举，以顺应天道美命。"},{"id":"qianqian","term":"谦谦君子","pinyin":"qiān qiān jūn zǐ","gua":15,"cat":"修身","quote":"初六：谦谦君子，用涉大川，吉。","source":"谦卦 · 初六","highlight":"谦谦君子","note":"极度谦逊而不自满的君子，凭此德行足以涉越大川、无往不利。"},{"id":"jieyushi","term":"介于石","pinyin":"jiè yú shí","gua":16,"cat":"修身","quote":"六二：介于石，不终日，贞吉。","source":"豫卦 · 六二","highlight":"介于石","note":"操守坚定如磐石，洞察先机而不沉溺逸乐，守正吉祥。"},{"id":"gaoshang","term":"不事王侯","pinyin":"bù shì wáng hóu","gua":18,"cat":"修身","quote":"上九：不事王侯，高尚其事。","source":"蛊卦 · 上九","highlight":"高尚其事","note":"不屈身奉事权贵，保持高洁志节与独立精神。"},{"id":"shuoguo","term":"硕果仅存","pinyin":"shuò guǒ jǐn cún","gua":23,"cat":"哲理","quote":"上九：硕果不食，君子得舆，小人剥庐。","source":"剥卦 · 上九","highlight":"硕果不食","note":"枝头留存的唯一大果未被食尽，蕴藏剥极必复的新生种子。"},{"id":"buyuanfu","term":"不远复","pinyin":"bù yuǎn fù","gua":24,"cat":"修身","quote":"初九：不远复，无祗悔，元吉。","source":"复卦 · 初九","highlight":"不远复","note":"稍有偏差即刻觉察并回归正道，不致酿成大悔，故为元吉。"},{"id":"wuwangzhizai","term":"无妄之灾","pinyin":"wú wàng zhī zāi","gua":25,"cat":"哲理","quote":"六三：无妄之灾，或系之牛，行人之得，邑人之灾。","source":"无妄 · 六三","highlight":"无妄之灾","note":"无端遭遇的意外横祸，喻世事难料，唯守正自持。"},{"id":"hushi","term":"虎视眈眈","pinyin":"hǔ shì dān dān","gua":27,"cat":"权变","quote":"六四：颠颐，吉，虎视眈眈，其欲逐逐，无咎。","source":"颐卦 · 六四","highlight":"虎视眈眈","note":"原指如猛虎般专注审视求贤以养民，后多喻贪婪盯视、伺机而动。"},{"id":"dulibuju","term":"独立不惧","pinyin":"dú lì bù jù","gua":28,"cat":"修身","quote":"泽灭木，大过；君子以独立不惧，遁世无闷。","source":"大过 · 大象传","highlight":"独立不惧","note":"处非常之世而独立特行无所畏惧，退隐避世亦无忧闷。"},{"id":"turuqilai","term":"突如其来","pinyin":"tū rú qí lái","gua":30,"cat":"哲理","quote":"九四：突如其来如，焚如，死如，弃如。","source":"离卦 · 九四","highlight":"突如其来","note":"骤然来临、势若烈火，警示刚躁冒进易遭焚毁。"},{"id":"chongchong","term":"憧憧往来","pinyin":"chōng chōng wǎng lái","gua":31,"cat":"哲理","quote":"九四：贞吉悔亡，憧憧往来，朋从尔思。","source":"咸卦 · 九四","highlight":"憧憧往来","note":"心意摇曳不定、私念往复，感通范围便局限于狭小圈子。"},{"id":"feilifulv","term":"非礼弗履","pinyin":"fēi lǐ fú lǚ","gua":34,"cat":"修身","quote":"雷在天上，大壮；君子以非礼弗履。","source":"大壮 · 大象传","highlight":"非礼弗履","note":"力量强盛之时更须自我约束，不合礼义之事绝不践行。"},{"id":"chengfenzhiyu","term":"惩忿窒欲","pinyin":"chéng fèn zhì yù","gua":41,"cat":"修身","quote":"山下有泽，损；君子以惩忿窒欲。","source":"损卦 · 大象传","highlight":"惩忿窒欲","note":"克制怒气、节制私欲，是修身减损过失的根本功夫。"},{"id":"jianshanzeqian","term":"见善则迁","pinyin":"jiàn shàn zé qiān","gua":42,"cat":"修身","quote":"风雷，益；君子以见善则迁，有过则改。","source":"益卦 · 大象传","highlight":"见善则迁，有过则改","note":"见到善行立即效法靠近，察觉过失立即改正，如风雷般迅速。"},{"id":"hubian","term":"大人虎变","pinyin":"dà rén hǔ biàn","gua":49,"cat":"治世","quote":"九五：大人虎变，未占有孚。","source":"革卦 · 九五","highlight":"大人虎变","note":"顺应天时彻底革新，文采蔚然如虎纹蜕变，未卜而先得天下信服。"},{"id":"feiyisuosi","term":"匪夷所思","pinyin":"fěi yí suǒ sī","gua":59,"cat":"哲理","quote":"六四：涣其群，元吉。涣有丘，匪夷所思。","source":"涣卦 · 六四","highlight":"匪夷所思","note":"解散小圈子而成就如山丘般的大团结，格局远非常人所能思及。"},{"id":"sihuanyufang","term":"思患豫防","pinyin":"sī huàn yù fáng","gua":63,"cat":"治世","quote":"水在火上，既济；君子以思患而豫防之。","source":"既济 · 大象传","highlight":"思患而豫防之","note":"功成既济之时不可懈怠，须预想潜在隐患并提前防备。"}]};
 
 const ELEMENT_COLORS = {
   "金": "#d4a853",
@@ -1562,6 +1792,11 @@ const state = {
   compareOpen: false,
   compareLeft: 1,
   compareRight: 2,
+  depth: "eli5",           // eli5 | standard | scholar
+  guideDismissed: false,
+  atlasZoom: 1,
+  panX: 0,
+  panY: 0,
   showEn: false,
   showCuo: true,
   showZong: true,
@@ -1584,6 +1819,62 @@ const state = {
   // Builder lines bottom-to-top: 7=少阳, 8=少阴, 9=老阳(变), 6=老阴(变)
   builderLines: [7, 7, 7, 7, 7, 7]
 };
+
+
+const LAYOUT_GUIDES = {
+  shaoyong: {
+    eli5: "把先天方圆图想象成一个「宇宙时钟」：外圈左边从下往上阳气越来越强（复→乾），右边从上往下阴气越来越强（姤→坤）；中间 8×8 方阵是 8 种自然积木两两相叠。滚轮或左下角可放大细看！",
+    standard: "邵雍先天方圆图：外圆按六位二进制（复100000→乾111111，姤011111→坤000000）排布；内方以乾兑离震巽坎艮坤八八成阵。支持滚轮缩放与拖拽平移。"
+  },
+  matrix: {
+    eli5: "就像乘法口诀表！最上面一行是「上面的自然现象（上卦）」，最左边一列是「下面的自然现象（下卦）」，横竖交叉就是它们组合出来的卦象。",
+    standard: "八卦相荡 8×8 矩阵：列为上卦（外卦），行为下卦（内卦），点击任意交叉格即可查看对应重卦与错综互关系。"
+  },
+  palace: {
+    eli5: "把 64 卦分成 8 个「大家族」（八宫），每一列是一个家族、对应一种五行（金木水火土）。从最顶上的「家长（本宫）」往下一步步变化出 7 个成员。",
+    standard: "京房八宫卦序：按乾坎艮震巽离坤兑分列八宫，每宫自本宫至一世、二世、三世、四世、五世、游魂、归魂依次演变，并标示世应爻位。"
+  },
+  sequence: {
+    eli5: "这是《周易》书里的真实阅读顺序！古人把 64 卦两两配成 32 对「双胞胎」——要么上下翻个个儿（综卦），要么黑白全颠倒（错卦），对照着读最好懂。",
+    standard: "文王序卦（上下经）：1–30 卦为上经，31–64 卦为下经，依「非覆即变（综/错）」成对排列为三十二对。"
+  }
+};
+
+const YAO_STAGES_ELI5 = [
+  "第1步 · 刚起步",
+  "第2步 · 露头角",
+  "第3步 · 遇考验",
+  "第4步 · 跃升口",
+  "第5步 · 巅峰位",
+  "第6步 · 物极返"
+];
+
+function applyAtlasTransform() {
+  const stage = document.getElementById("atlas-zoom-stage");
+  if (stage) {
+    stage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.atlasZoom})`;
+  }
+  const readout = document.getElementById("zoom-readout");
+  if (readout) readout.textContent = Math.round(state.atlasZoom * 100) + "%";
+}
+
+function setAtlasZoom(nextZoom, resetPan = false) {
+  state.atlasZoom = Math.max(0.55, Math.min(2.6, +nextZoom.toFixed(2)));
+  if (resetPan) { state.panX = 0; state.panY = 0; }
+  applyAtlasTransform();
+}
+
+function setDepth(level) {
+  state.depth = level;
+  state.guideDismissed = false;
+  document.querySelectorAll("[data-depth]").forEach(b => {
+    b.classList.toggle("active", b.dataset.depth === level);
+  });
+  renderHeaderAndHud();
+  renderDetailDrawer();
+  const names = { eli5: "白话入门 (ELI5)", standard: "进阶导读", scholar: "原典考据" };
+  showToast("解读深度已切换为：" + names[level]);
+}
 
 const TOUR_STOPS = [
   { num: 1,  msg: "导览 1/6 · 乾为天：上经之首，纯阳刚健，自强不息" },
@@ -1732,6 +2023,17 @@ function renderHeaderAndHud() {
     document.getElementById("digest-daxiang").textContent = "象曰：" + h.daxiang;
   } else {
     digest.classList.add("hidden");
+  }
+
+  // Contextual layout guide banner
+  const banner = document.getElementById("layout-guide-banner");
+  if (state.view === "atlas" && !state.guideDismissed && state.depth !== "scholar") {
+    banner.classList.remove("hidden");
+    const g = LAYOUT_GUIDES[state.layout];
+    document.getElementById("guide-badge").textContent = state.depth === "eli5" ? "白话图解" : "结构导读";
+    document.getElementById("guide-text").textContent = state.depth === "eli5" ? g.eli5 : g.standard;
+  } else {
+    banner.classList.add("hidden");
   }
 
   // Filter badge
@@ -2021,11 +2323,12 @@ function renderSequence(container) {
 }
 
 function renderAtlasCanvas() {
-  const wrap = document.getElementById("atlas-canvas-wrap");
+  const wrap = document.getElementById("atlas-zoom-stage");
   if (state.layout === "shaoyong") renderShaoYong(wrap);
   else if (state.layout === "matrix") renderMatrix(wrap);
   else if (state.layout === "palace") renderPalaces(wrap);
   else renderSequence(wrap);
+  applyAtlasTransform();
 }
 
 // =========================================================================
@@ -2041,6 +2344,10 @@ function renderDetailDrawer() {
   const zongH = HEX_BY_NUM[h.zong];
   const huH = HEX_BY_NUM[h.hu];
   const linkedIdioms = DATA.idioms.filter(i => i.gua === h.num);
+  const upT = DATA.trigrams[h.upper];
+  const lowT = DATA.trigrams[h.lower];
+  const isEli5 = state.depth === "eli5";
+  const isScholar = state.depth === "scholar";
 
   const yaoHtml = h.lines.map((lineText, idx) => {
     const bit = h.bits[idx];
@@ -2051,18 +2358,25 @@ function renderDetailDrawer() {
     const barSvg = bit === "1"
       ? `<svg class="yao-bar-mini" viewBox="0 0 34 5"><rect width="34" height="5" rx="1" fill="#d4a853"/></svg>`
       : `<svg class="yao-bar-mini" viewBox="0 0 34 5"><rect width="14" height="5" rx="1" fill="#847f76"/><rect x="20" width="14" height="5" rx="1" fill="#847f76"/></svg>`;
+    const stageBadge = !isScholar ? `<span class="stage-pill">${YAO_STAGES_ELI5[idx]}</span>` : "";
+    const shiTitle = isEli5 ? "主角位（自己）" : "世爻";
+    const yingTitle = isEli5 ? "环境/对手位" : "应爻";
     return `
       <div class="yao-item">
         <div class="yao-left">
           <span class="yao-pos">${lbl}</span>
           ${barSvg}
-          ${isShi ? `<span class="pill pill-seal" style="font-size:9px;padding:0 4px;">世</span>` : ""}
-          ${isYing ? `<span class="pill" style="font-size:9px;padding:0 4px;">应</span>` : ""}
+          ${isShi ? `<span class="pill pill-seal" title="${shiTitle}" style="font-size:9px;padding:0 4px;">${isEli5 ? "世·主" : "世"}</span>` : ""}
+          ${isYing ? `<span class="pill" title="${yingTitle}" style="font-size:9px;padding:0 4px;">${isEli5 ? "应·客" : "应"}</span>` : ""}
         </div>
         <div class="yao-content">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap;">
+            ${stageBadge}
+            ${isEli5 ? `<span style="font-size:10px;color:var(--text-muted);">${bit === "1" ? "阳爻（刚/动）" : "阴爻（柔/静）"}</span>` : ""}
+          </div>
           <div class="yao-text">${highlightIdioms(lineText, h.num)}</div>
           <div class="yao-footer">
-            <span style="font-size:10.5px;color:var(--text-muted);">${idx < 3 ? "内卦（下）" : "外卦（上）"}</span>
+            <span style="font-size:10.5px;color:var(--text-muted);">${idx < 3 ? `内卦·${h.lower}(${lowT.nature})` : `外卦·${h.upper}(${upT.nature})`}</span>
             <button class="zhi-link" data-jump-gua="${zhiH.num}" type="button">变此爻 → ${zhiH.full} ▸</button>
           </div>
         </div>
@@ -2079,7 +2393,47 @@ function renderDetailDrawer() {
     </div>
   ` : "";
 
+  const eli5Section = isEli5 ? `
+    <div class="eli5-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span class="eli5-badge">白话入门 · ELI5</span>
+        <span style="font-size:10.5px;color:var(--text-muted);">零基础一分钟读懂</span>
+      </div>
+      <div class="eli5-headline">${h.eli5.headline}</div>
+      <div>
+        <div class="eli5-block-label">画面想象（上${h.upper}「${upT.nature}」 + 下${h.lower}「${lowT.nature}」）</div>
+        <div class="eli5-text">${h.eli5.scene}</div>
+      </div>
+      <div>
+        <div class="eli5-block-label">生活白话建议</div>
+        <div class="eli5-text">${h.eli5.advice}</div>
+      </div>
+    </div>
+  ` : "";
+
+  const summarySection = !isScholar ? `
+    <div style="font-size:12px;color:var(--text-secondary);background:rgba(255,255,255,0.02);padding:9px 11px;border-radius:6px;border:1px solid var(--border-subtle);">
+      <span style="color:var(--gold);margin-right:6px;">${isEli5 ? "一句话总结" : "现代要义"}</span>${h.summary}
+    </div>
+  ` : "";
+
+  const scholarMeta = isScholar ? `
+    <div style="font-size:11px;color:var(--text-muted);background:rgba(255,255,255,0.02);padding:7px 10px;border-radius:6px;border:1px solid var(--border-subtle);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <span>爻码（自初至上）：<strong style="color:var(--gold);font-family:monospace;">${h.bits}</strong></span>
+      <span>世爻：第${h.shi}爻 · 应爻：第${h.ying}爻</span>
+    </div>
+  ` : "";
+
   document.getElementById("drawer-body").innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--border-subtle);">
+      <span style="font-size:11px;color:var(--text-muted);">解读深度</span>
+      <div class="segmented">
+        <button class="seg-btn ${state.depth === "eli5" ? "active" : ""}" data-depth="eli5" type="button">白话 ELI5</button>
+        <button class="seg-btn ${state.depth === "standard" ? "active" : ""}" data-depth="standard" type="button">进阶</button>
+        <button class="seg-btn ${state.depth === "scholar" ? "active" : ""}" data-depth="scholar" type="button">原典</button>
+      </div>
+    </div>
+
     <div class="entry-header">
       <div class="entry-glyph-box">${hexSvg(h.bits, { width: 42, height: 54, color: "#d4a853" })}</div>
       <div style="min-width:0;flex:1;">
@@ -2091,24 +2445,40 @@ function renderDetailDrawer() {
         </div>
         <div class="entry-title">${h.name} <span style="font-size:15px;font-weight:500;color:var(--text-secondary);">· ${h.full}</span></div>
         <div class="entry-sub">${h.pinyin}${state.showEn ? ` · ${h.en}` : ""}</div>
-        <div class="entry-trigrams">上${h.upper}（${DATA.trigrams[h.upper].nature}）· 下${h.lower}（${DATA.trigrams[h.lower].nature}）· ${h.yangCount}阳${6 - h.yangCount}阴</div>
+        <div class="entry-trigrams">上${h.upper}（${upT.nature}·${upT.attr}）· 下${h.lower}（${lowT.nature}·${lowT.attr}）· ${h.yangCount}阳${6 - h.yangCount}阴</div>
       </div>
     </div>
 
+    ${eli5Section}
+
     <div class="crosslink-grid">
       <button class="crosslink-btn" data-jump-gua="${cuoH.num}" type="button">
-        <span class="crosslink-kind">错卦（全反）</span>
+        <span class="crosslink-kind">${isEli5 ? "错卦 · 反面镜子" : "错卦（全反）"}</span>
         <span class="crosslink-val" style="display:inline-flex;align-items:center;gap:6px;">${hexSvg(cuoH.bits,{width:16,height:16,color:"#d4a853"})} ${cuoH.name}</span>
       </button>
       <button class="crosslink-btn" data-jump-gua="${zongH.num}" type="button">
-        <span class="crosslink-kind">综卦（颠倒）</span>
+        <span class="crosslink-kind">${isEli5 ? "综卦 · 倒过来看" : "综卦（颠倒）"}</span>
         <span class="crosslink-val" style="display:inline-flex;align-items:center;gap:6px;">${hexSvg(zongH.bits,{width:16,height:16,color:"#4fa39b"})} ${zongH.name}${zongH.num === h.num ? "(自)" : ""}</span>
       </button>
       <button class="crosslink-btn" data-jump-gua="${huH.num}" type="button">
-        <span class="crosslink-kind">互卦（中爻）</span>
+        <span class="crosslink-kind">${isEli5 ? "互卦 · 隐藏内核" : "互卦（中爻）"}</span>
         <span class="crosslink-val" style="display:inline-flex;align-items:center;gap:6px;">${hexSvg(huH.bits,{width:16,height:16,color:"#9d7bc2"})} ${huH.name}</span>
       </button>
     </div>
+
+    ${scholarMeta}
+
+    <div class="quote-card">
+      <div class="quote-card-label"><span>${isEli5 ? "卦辞（古人原话总纲）" : "卦辞"}</span><span>本经</span></div>
+      <div class="quote-text">${highlightIdioms(h.guaci, h.num)}</div>
+    </div>
+
+    <div class="quote-card" style="border-left-color:var(--teal);">
+      <div class="quote-card-label" style="color:var(--teal);"><span>${isEli5 ? "大象传（给君子的行动启发）" : "大象传"}</span><span>十翼</span></div>
+      <div class="quote-text">${highlightIdioms(h.daxiang, h.num)}</div>
+    </div>
+
+    ${summarySection}
 
     <div class="epistemic-box">
       <button class="epistemic-toggle" id="btn-epistemic" type="button">
@@ -2116,27 +2486,13 @@ function renderDetailDrawer() {
         <span>所据 ▸</span>
       </button>
       <div class="epistemic-detail" id="epistemic-detail">
-        卦辞与六爻辞属《周易》本经原文；「象曰」属《十翼·大象传》；八宫五行与世应依西汉京房易学推演；简注要义为现代提要，供速览参考。
+        卦辞与六爻辞属《周易》本经原文；「象曰」属《十翼·大象传》；八宫五行与世应依西汉京房易学推演；白话入门与简注要义为现代通俗解读，供入门参考。
       </div>
-    </div>
-
-    <div class="quote-card">
-      <div class="quote-card-label"><span>卦辞</span><span>本经</span></div>
-      <div class="quote-text">${highlightIdioms(h.guaci, h.num)}</div>
-    </div>
-
-    <div class="quote-card" style="border-left-color:var(--teal);">
-      <div class="quote-card-label" style="color:var(--teal);"><span>大象传</span><span>十翼</span></div>
-      <div class="quote-text">${highlightIdioms(h.daxiang, h.num)}</div>
-    </div>
-
-    <div style="font-size:12px;color:var(--text-secondary);background:rgba(255,255,255,0.02);padding:9px 11px;border-radius:6px;border:1px solid var(--border-subtle);">
-      <span style="color:var(--gold);margin-right:6px;">要义</span>${h.summary}
     </div>
 
     <div>
       <div style="font-size:11.5px;color:var(--gold);margin-bottom:7px;display:flex;justify-content:space-between;">
-        <span>六爻详列（自初至上）</span>
+        <span>${isEli5 ? "六爻故事线（从底部的第1步往上读）" : "六爻详列（自初至上）"}</span>
         <span style="color:var(--text-muted);font-size:10.5px;">点击右侧查看单爻之卦</span>
       </div>
       <div class="yao-list">${yaoHtml}</div>
@@ -2433,6 +2789,8 @@ function wireEvents() {
     btn.addEventListener("click", () => {
       state.layout = btn.dataset.layout;
       document.querySelectorAll(".seg-btn[data-layout]").forEach(b => b.classList.toggle("active", b === btn));
+      setAtlasZoom(1, true);
+      renderHeaderAndHud();
       renderAtlasCanvas();
     });
   });
@@ -2789,13 +3147,91 @@ function wireEvents() {
     if (e.target.id === "about-modal") document.getElementById("about-modal").classList.remove("open");
   });
 
+
+  // Depth switcher (delegated across header & drawer)
+  document.addEventListener("click", e => {
+    const db = e.target.closest("[data-depth]");
+    if (db) setDepth(db.dataset.depth);
+  });
+
+  // Glossary modal & guide banner
+  const openGlossary = () => document.getElementById("glossary-modal").classList.add("open");
+  const closeGlossary = () => document.getElementById("glossary-modal").classList.remove("open");
+  document.getElementById("btn-glossary").addEventListener("click", openGlossary);
+  document.getElementById("btn-guide-glossary").addEventListener("click", openGlossary);
+  document.getElementById("btn-glossary-close").addEventListener("click", closeGlossary);
+  document.getElementById("glossary-modal").addEventListener("click", e => {
+    if (e.target.id === "glossary-modal") closeGlossary();
+  });
+  document.getElementById("btn-guide-dismiss").addEventListener("click", () => {
+    state.guideDismissed = true;
+    renderHeaderAndHud();
+  });
+
+  // Atlas Zoom buttons
+  document.getElementById("btn-zoom-in").addEventListener("click", () => setAtlasZoom(state.atlasZoom + 0.2));
+  document.getElementById("btn-zoom-out").addEventListener("click", () => setAtlasZoom(state.atlasZoom - 0.2));
+  document.getElementById("btn-zoom-reset").addEventListener("click", () => setAtlasZoom(1, true));
+  document.getElementById("zoom-readout").addEventListener("click", () => setAtlasZoom(1, true));
+
+  // Atlas Mouse Wheel Zoom & Drag Pan
+  const canvasWrap = document.getElementById("atlas-canvas-wrap");
+  canvasWrap.addEventListener("wheel", e => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.14 : -0.14;
+    setAtlasZoom(state.atlasZoom + delta);
+  }, { passive: false });
+
+  let isPointerDown = false;
+  let movedEnough = false;
+  let startX = 0, startY = 0, origPanX = 0, origPanY = 0;
+  canvasWrap.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    isPointerDown = true;
+    movedEnough = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    origPanX = state.panX;
+    origPanY = state.panY;
+  });
+  window.addEventListener("pointermove", e => {
+    if (!isPointerDown) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!movedEnough && Math.hypot(dx, dy) > 5) {
+      movedEnough = true;
+      canvasWrap.classList.add("dragging");
+    }
+    if (movedEnough) {
+      state.panX = origPanX + dx;
+      state.panY = origPanY + dy;
+      applyAtlasTransform();
+    }
+  });
+  window.addEventListener("pointerup", () => {
+    if (isPointerDown) {
+      isPointerDown = false;
+      canvasWrap.classList.remove("dragging");
+      if (movedEnough) {
+        // Suppress accidental click right after drag
+        const swallow = ev => { ev.stopPropagation(); };
+        canvasWrap.addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => canvasWrap.removeEventListener("click", swallow, { capture: true }), 0);
+      }
+    }
+  });
+
   // Keyboard shortcuts
   document.addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (e.key === "ArrowLeft") selectHex(state.selected === 1 ? 64 : state.selected - 1);
     else if (e.key === "ArrowRight") selectHex(state.selected === 64 ? 1 : state.selected + 1);
+    else if (e.key === "+" || e.key === "=") { if (state.view === "atlas") setAtlasZoom(state.atlasZoom + 0.2); }
+    else if (e.key === "-") { if (state.view === "atlas") setAtlasZoom(state.atlasZoom - 0.2); }
+    else if (e.key === "0") { if (state.view === "atlas") setAtlasZoom(1, true); }
     else if (e.key === "Escape") {
       document.getElementById("about-modal").classList.remove("open");
+      document.getElementById("glossary-modal").classList.remove("open");
       if (state.compareOpen) {
         state.compareOpen = false;
         document.getElementById("compare-overlay").classList.remove("open");

@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>周易六十四卦图谱 · 象数与经典交互舆图</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #121316;
+      --bg-canvas: #15171c;
+      --bg-panel: rgba(25, 27, 33, 0.93);
+      --bg-panel-solid: #1a1c22;
+      --bg-elevated: #22252d;
+      --border-hair: rgba(212, 168, 83, 0.18);
+      --border-subtle: rgba(232, 226, 213, 0.1);
+      --gold: #d4a853;
+      --gold-dim: rgba(212, 168, 83, 0.65);
+      --gold-soft: rgba(212, 168, 83, 0.13);
+      --seal: #c24136;
+      --seal-soft: rgba(194, 65, 54, 0.18);
+      --teal: #4fa39b;
+      --plum: #9d7bc2;
+      --text-primary: #e8e2d5;
+      --text-secondary: #b5afa3;
+      --text-muted: #847f76;
+      --el-金: #d4a853;
+      --el-木: #5b9a72;
+      --el-水: #4f86b5;
+      --el-火: #c85a48;
+      --el-土: #b88b58;
+      --font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 168, 83, 0.24); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 168, 83, 0.45); }
+
+    .serif { font-family: var(--font-serif); }
+
+    /* App Shell */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 48% 45%, rgba(212, 168, 83, 0.045) 0%, transparent 56%),
+        linear-gradient(180deg, #16181e 0%, #111216 100%);
+    }
+
+    /* Header */
+    header.topbar {
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: rgba(18, 19, 23, 0.96);
+      border-bottom: 1px solid var(--border-hair);
+      position: relative;
+      z-index: 40;
+    }
+    header.topbar::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--seal) 0%, rgba(212, 168, 83, 0.4) 22%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .seal {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: var(--seal);
+      color: #f6efe6;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 235, 220, 0.35), 0 2px 8px rgba(194, 65, 54, 0.35);
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .version-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 5px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .palace-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid var(--border-hair);
+      background: rgba(255, 255, 255, 0.03);
+      white-space: nowrap;
+    }
+    .el-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 340px;
+      min-width: 140px;
+    }
+    .search-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 30px 0 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      display: none;
+      padding: 2px 4px;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: 38px;
+      left: 0;
+      right: 0;
+      max-height: 360px;
+      overflow-y: auto;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-hair);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      display: none;
+    }
+    .search-dropdown.open { display: block; }
+    .search-group-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      padding: 7px 12px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(212, 168, 83, 0.05);
+    }
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background 0.12s;
+    }
+    .search-item:hover { background: var(--gold-soft); }
+    .search-item-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .search-item-title { font-family: var(--font-serif); font-size: 13px; color: var(--text-primary); }
+    .search-item-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+    .search-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(212, 168, 83, 0.14);
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Header Actions */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      font-family: var(--font-sans);
+    }
+    .btn:hover { border-color: var(--gold-dim); background: rgba(212, 168, 83, 0.1); }
+    .btn.active {
+      border-color: var(--gold);
+      background: rgba(212, 168, 83, 0.18);
+      color: var(--gold);
+    }
+    .btn-gold {
+      border-color: rgba(212, 168, 83, 0.5);
+      background: rgba(212, 168, 83, 0.16);
+      color: var(--gold);
+    }
+    .btn-gold:hover { background: rgba(212, 168, 83, 0.26); }
+    .btn-sm { height: 26px; padding: 0 8px; font-size: 11px; }
+
+    /* Main Workspace Body */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left Vertical Icon Rail */
+    nav.rail {
+      width: 56px;
+      flex-shrink: 0;
+      background: rgba(17, 18, 22, 0.96);
+      border-right: 1px solid var(--border-hair);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      z-index: 30;
+    }
+    .rail-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      align-items: center;
+    }
+    .rail-btn {
+      width: 44px;
+      height: 46px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .rail-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .rail-btn.active {
+      color: var(--gold);
+      background: rgba(212, 168, 83, 0.12);
+      border-color: rgba(212, 168, 83, 0.35);
+    }
+    .rail-btn.active::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 0 2px 2px 0;
+      background: var(--gold);
+    }
+    .rail-glyph {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    .rail-label {
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+
+    /* Center Stage */
+    .stage {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* Atlas Canvas View */
+    .atlas-canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 66px 20px 104px 20px;
+      background-image:
+        linear-gradient(rgba(212, 168, 83, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 168, 83, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Top Floating Layout Switcher */
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: 7px;
+      padding: 2px;
+      backdrop-filter: blur(10px);
+    }
+    .seg-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: rgba(212, 168, 83, 0.2);
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* Top-Center Floating Context Badge */
+    .hud-context-badge {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .hud-context-badge:hover { border-color: var(--gold); }
+    .hud-hero-num {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 14px rgba(212, 168, 83, 0.35);
+      line-height: 1.1;
+    }
+    .hud-hero-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Collapsible Left Filter Drawer */
+    .filter-drawer {
+      position: absolute;
+      top: 52px;
+      left: 14px;
+      bottom: 96px;
+      width: 248px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: 10px;
+      backdrop-filter: blur(12px);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(-280px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .filter-drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .filter-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-title {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--gold);
+    }
+    .filter-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-section-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.13s;
+    }
+    .chip:hover { border-color: var(--gold-dim); color: var(--text-primary); }
+    .chip.active {
+      border-color: var(--gold);
+      background: rgba(212, 168, 83, 0.18);
+      color: var(--gold);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .toggle-row input { accent-color: var(--gold); cursor: pointer; }
+
+    /* Lower-Right Floating Digest Card */
+    .digest-card {
+      position: absolute;
+      right: 16px;
+      bottom: 98px;
+      width: 280px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: 10px;
+      padding: 12px 14px;
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .digest-card.hidden {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+    .digest-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .digest-quote {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    .digest-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .digest-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Bottom Floating Scrubber */
+    .scrubber-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: 10px;
+      padding: 6px 12px 8px;
+      backdrop-filter: blur(12px);
+      z-index: 22;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+    }
+    .scrubber-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .scrubber-tabs::-webkit-scrollbar { display: none; }
+    .scrubber-tab {
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .scrubber-tab:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .scrubber-tab.active {
+      color: var(--gold);
+      background: rgba(212, 168, 83, 0.15);
+      border-color: rgba(212, 168, 83, 0.35);
+    }
+    .sparkline-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 18px;
+      padding: 0 2px;
+    }
+    .spark-bar {
+      flex: 1;
+      background: rgba(212, 168, 83, 0.22);
+      border-radius: 1px 1px 0 0;
+      cursor: pointer;
+      transition: background 0.12s;
+      min-height: 2px;
+    }
+    .spark-bar:hover { background: rgba(212, 168, 83, 0.6); }
+    .spark-bar.active { background: var(--gold); }
+    .spark-bar.dim { opacity: 0.2; }
+    .scrubber-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scrubber-slider {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 4px;
+    }
+    .scrubber-readout {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      color: var(--gold);
+      min-width: 92px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Right-Side Detail Drawer */
+    aside.detail-drawer {
+      width: 390px;
+      max-width: 100vw;
+      flex-shrink: 0;
+      background: rgba(20, 22, 27, 0.97);
+      border-left: 1px solid var(--border-hair);
+      display: flex;
+      flex-direction: column;
+      z-index: 32;
+      transition: margin-right 0.22s ease, opacity 0.2s ease;
+    }
+    aside.detail-drawer.collapsed {
+      margin-right: -390px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .drawer-top {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .entry-header {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .entry-glyph-box {
+      width: 64px;
+      height: 76px;
+      border-radius: 8px;
+      background: rgba(212, 168, 83, 0.06);
+      border: 1px solid var(--border-hair);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .entry-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .pill {
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-gold { border-color: rgba(212, 168, 83, 0.4); color: var(--gold); background: var(--gold-soft); }
+    .pill-seal { border-color: rgba(194, 65, 54, 0.45); color: #f08a80; background: var(--seal-soft); }
+    .entry-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+    .entry-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .entry-trigrams {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    /* Cross-Link Bar */
+    .crosslink-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .crosslink-btn {
+      padding: 7px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .crosslink-btn:hover { border-color: var(--gold); background: var(--gold-soft); }
+    .crosslink-kind { font-size: 10px; color: var(--text-muted); }
+    .crosslink-val { font-family: var(--font-serif); font-size: 13px; color: var(--gold); }
+
+    /* Epistemic Callout */
+    .epistemic-box {
+      border: 1px dashed rgba(212, 168, 83, 0.28);
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: rgba(212, 168, 83, 0.04);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .epistemic-toggle {
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0;
+    }
+    .epistemic-detail {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(212, 168, 83, 0.18);
+      color: var(--text-muted);
+      line-height: 1.55;
+      display: none;
+    }
+    .epistemic-detail.open { display: block; }
+
+    /* Classical Quote Card */
+    .quote-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-left: 2.5px solid var(--gold);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .quote-card-label {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .quote-text {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+    .hl-seal {
+      background: var(--seal-soft);
+      color: #f5b3ac;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    /* Yao Timeline List */
+    .yao-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .yao-item {
+      display: flex;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .yao-item:hover {
+      border-color: rgba(212, 168, 83, 0.35);
+      background: rgba(212, 168, 83, 0.05);
+    }
+    .yao-left {
+      width: 44px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding-top: 2px;
+    }
+    .yao-pos {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .yao-bar-mini { width: 34px; height: 5px; }
+    .yao-content { flex: 1; min-width: 0; }
+    .yao-text {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    .yao-footer {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .zhi-link {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 1px 6px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .zhi-link:hover { color: var(--gold); border-color: var(--gold); }
+
+    /* Matrix / Palace / Sequence Grids */
+    .matrix-container {
+      width: 100%;
+      max-width: 780px;
+      margin: auto;
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 56px repeat(8, minmax(64px, 1fr));
+      gap: 5px;
+    }
+    .matrix-head {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 6px;
+      background: rgba(212, 168, 83, 0.08);
+      border: 1px solid var(--border-hair);
+      font-family: var(--font-serif);
+      font-size: 12px;
+      color: var(--gold);
+    }
+    .matrix-cell {
+      padding: 7px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.14s;
+    }
+    .matrix-cell:hover {
+      border-color: var(--gold-dim);
+      background: rgba(212, 168, 83, 0.1);
+      transform: translateY(-1px);
+    }
+    .matrix-cell.active {
+      border-color: var(--gold);
+      background: rgba(212, 168, 83, 0.22);
+      box-shadow: 0 0 14px rgba(212, 168, 83, 0.25);
+    }
+    .matrix-cell.rel-cuo { border-color: var(--gold); border-style: dashed; }
+    .matrix-cell.rel-zong { border-color: var(--teal); }
+    .matrix-cell.rel-hu { border-color: var(--plum); }
+    .matrix-cell.dim { opacity: 0.18; }
+    .cell-name { font-family: var(--font-serif); font-size: 13px; color: var(--text-primary); }
+    .cell-num { font-size: 10px; color: var(--text-muted); }
+
+    /* Palace Grid */
+    .palace-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(90px, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 920px;
+      margin: auto;
+    }
+    .palace-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .palace-col-head {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 6px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      border: 1px solid var(--border-hair);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Sequence Pairs Grid */
+    .seq-wrap {
+      width: 100%;
+      max-width: 960px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .seq-section-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border-hair);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .pair-card {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .pair-badge {
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* Graph View */
+    .graph-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-image:
+        radial-gradient(rgba(212, 168, 83, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .graph-svg { width: 100%; height: 100%; display: block; cursor: grab; }
+    .graph-svg:active { cursor: grabbing; }
+    .graph-legend {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: 8px;
+      padding: 10px 12px;
+      backdrop-filter: blur(10px);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .legend-row { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); }
+    .legend-line { width: 20px; height: 2px; display: inline-block; }
+
+    /* Idioms View */
+    .idioms-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .idiom-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+    .idiom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .idiom-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .idiom-card:hover {
+      border-color: var(--gold-dim);
+      background: rgba(212, 168, 83, 0.05);
+    }
+    .idiom-term { font-family: var(--font-serif); font-size: 17px; color: var(--text-primary); font-weight: 600; }
+    .idiom-quote {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: rgba(0,0,0,0.25);
+      padding: 7px 9px;
+      border-radius: 5px;
+      border-left: 2px solid var(--seal);
+    }
+
+    /* Builder / Divination View */
+    .builder-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .builder-grid {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .line-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.025);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .line-slot:hover { border-color: var(--gold); background: var(--gold-soft); }
+    .line-slot.changing { border-color: var(--seal); background: var(--seal-soft); }
+
+    /* Split Compare Overlay */
+    .compare-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-base);
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+    }
+    .compare-overlay.open { display: flex; }
+    .compare-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-hair);
+      background: var(--bg-panel-solid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .compare-select {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      outline: none;
+    }
+    .compare-body {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border-hair);
+    }
+    .compare-col {
+      background: var(--bg-base);
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .diff-mark {
+      border-left: 3px solid var(--seal) !important;
+      background: rgba(194, 65, 54, 0.08) !important;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 9, 12, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-hair);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 90;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .version-tag, .palace-pill { display: none; }
+      aside.detail-drawer {
+        position: fixed;
+        top: 50px;
+        right: 0;
+        bottom: 0;
+        width: min(380px, 94vw);
+        box-shadow: -12px 0 36px rgba(0, 0, 0, 0.7);
+      }
+      aside.detail-drawer.collapsed {
+        transform: translateX(100%);
+        margin-right: 0;
+      }
+      .builder-grid { grid-template-columns: 1fr; }
+      .compare-body { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      header.topbar { padding: 0 8px; gap: 6px; }
+      .brand-title { font-size: 14px; }
+      nav.rail { width: 46px; }
+      .rail-btn { width: 38px; height: 42px; }
+      .digest-card { display: none; }
+      .hud-context-badge { display: none; }
+      .atlas-canvas-wrap { padding: 56px 8px 104px 8px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal" title="周易六十四卦图谱">易</div>
+      <div class="brand-title">周易六十四卦图谱</div>
+      <span class="version-tag">v1.0</span>
+      <span class="palace-pill" id="header-palace-pill">
+        <span class="el-dot" id="header-el-dot"></span>
+        <span id="header-palace-text">乾宫·本宫</span>
+      </span>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input id="global-search" class="search-input" type="text" placeholder="搜索卦名、卦序、八卦、爻辞、典语…" autocomplete="off" />
+      <button id="search-clear" class="search-clear" type="button" title="清空">×</button>
+      <div id="search-dropdown" class="search-dropdown"></div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-compare" class="btn" type="button" title="双卦并列对照">⇄ 对照</button>
+      <button id="btn-tour" class="btn btn-gold" type="button" title="经典名卦导览">▶ 导览</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Vertical Icon Rail -->
+    <nav class="rail" aria-label="主视图导航">
+      <div class="rail-group">
+        <button class="rail-btn active" data-view="atlas" type="button" title="六十四卦交互图谱">
+          <span class="rail-glyph">图</span>
+          <span class="rail-label">卦图</span>
+        </button>
+        <button class="rail-btn" data-view="graph" type="button" title="错综互变关系网">
+          <span class="rail-glyph">系</span>
+          <span class="rail-label">卦变</span>
+        </button>
+        <button class="rail-btn" data-view="idioms" type="button" title="周易典语与成语索引">
+          <span class="rail-glyph">辞</span>
+          <span class="rail-label">典语</span>
+        </button>
+        <button class="rail-btn" data-view="builder" type="button" title="六爻演卦与模拟起卦">
+          <span class="rail-glyph">占</span>
+          <span class="rail-label">演卦</span>
+        </button>
+      </div>
+      <div class="rail-group">
+        <button id="btn-lang" class="rail-btn" type="button" title="切换英文释义显示">
+          <span class="rail-glyph" id="lang-glyph" style="font-size:13px;">简</span>
+          <span class="rail-label" id="lang-label">中英</span>
+        </button>
+        <button id="btn-about" class="rail-btn" type="button" title="文献体例与说明">
+          <span class="rail-glyph">源</span>
+          <span class="rail-label">体例</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Center Stage -->
+    <main class="stage">
+      <!-- VIEW 1: ATLAS CANVAS -->
+      <section id="view-atlas" class="view active">
+        <div class="hud-top-left">
+          <button id="btn-filter-toggle" class="btn" type="button">筛选 <span id="filter-count-badge"></span></button>
+          <div class="segmented" role="tablist">
+            <button class="seg-btn active" data-layout="shaoyong" type="button">先天方圆图</button>
+            <button class="seg-btn" data-layout="matrix" type="button">八卦矩阵</button>
+            <button class="seg-btn" data-layout="palace" type="button">京房八宫</button>
+            <button class="seg-btn" data-layout="sequence" type="button">文王序卦</button>
+          </div>
+        </div>
+
+        <div id="hud-context-badge" class="hud-context-badge" title="点击展开/收起右侧详注">
+          <div id="hud-glyph"></div>
+          <div>
+            <div class="hud-hero-num" id="hud-title">第01卦 · 乾</div>
+            <div class="hud-hero-sub" id="hud-sub">乾上乾下 · 乾为天</div>
+          </div>
+        </div>
+
+        <!-- Collapsible Left Filter Drawer -->
+        <div id="filter-drawer" class="filter-drawer">
+          <div class="filter-header">
+            <span class="filter-title">图谱筛选（可叠加）</span>
+            <button id="btn-filter-reset" class="btn btn-sm" type="button">重置</button>
+          </div>
+          <div class="filter-body">
+            <div>
+              <div class="filter-section-label"><span>关系连线与高亮</span></div>
+              <label class="toggle-row"><span><span style="color:var(--gold)">●</span> 错卦（阴阳全反）</span><input id="opt-cuo" type="checkbox" checked /></label>
+              <label class="toggle-row"><span><span style="color:var(--teal)">●</span> 综卦（上下颠倒）</span><input id="opt-zong" type="checkbox" checked /></label>
+              <label class="toggle-row"><span><span style="color:var(--plum)">●</span> 互卦（二三四五爻）</span><input id="opt-hu" type="checkbox" checked /></label>
+            </div>
+            <div>
+              <div class="filter-section-label"><span>经卷</span></div>
+              <div class="chip-grid" id="filter-section"></div>
+            </div>
+            <div>
+              <div class="filter-section-label"><span>五行（京房八宫）</span></div>
+              <div class="chip-grid" id="filter-element"></div>
+            </div>
+            <div>
+              <div class="filter-section-label"><span>上卦（外卦）</span></div>
+              <div class="chip-grid" id="filter-upper"></div>
+            </div>
+            <div>
+              <div class="filter-section-label"><span>下卦（内卦）</span></div>
+              <div class="chip-grid" id="filter-lower"></div>
+            </div>
+            <div>
+              <div class="filter-section-label"><span>阳爻数量</span></div>
+              <div class="chip-grid" id="filter-yang"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Scrollable Canvas Area -->
+        <div id="atlas-canvas-wrap" class="atlas-canvas-wrap"></div>
+
+        <!-- Lower-Right Floating Digest Card (visible when detail drawer collapsed) -->
+        <div id="digest-card" class="digest-card hidden">
+          <div class="digest-label">
+            <span>本卦要义</span>
+            <span id="digest-num">第01卦</span>
+          </div>
+          <div class="digest-quote" id="digest-quote"></div>
+          <div class="digest-sub" id="digest-daxiang"></div>
+          <div class="digest-actions">
+            <button id="btn-digest-open" class="btn btn-gold btn-sm" type="button">展开详注 ▸</button>
+            <button id="btn-digest-next" class="btn btn-sm" type="button">下一卦 ▸</button>
+          </div>
+        </div>
+
+        <!-- Bottom Floating Scrubber -->
+        <div class="scrubber-bar">
+          <div class="scrubber-tabs" id="scrubber-tabs"></div>
+          <div class="sparkline-row" id="sparkline-row" title="六十四卦阳爻数分布（点击跳转）"></div>
+          <div class="scrubber-controls">
+            <button id="btn-scrub-prev" class="btn btn-sm" type="button" title="上一卦">◀</button>
+            <button id="btn-scrub-play" class="btn btn-sm btn-gold" type="button" title="自动巡览">▶</button>
+            <button id="btn-scrub-next" class="btn btn-sm" type="button" title="下一卦">▶|</button>
+            <input id="scrubber-slider" class="scrubber-slider" type="range" min="1" max="64" value="1" />
+            <div class="scrubber-readout" id="scrubber-readout">01 · 乾为天</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: RELATIONSHIP GRAPH -->
+      <section id="view-graph" class="view">
+        <div class="hud-top-left">
+          <div class="segmented">
+            <button id="btn-graph-zoom-out" class="seg-btn" type="button">－</button>
+            <button id="btn-graph-zoom-reset" class="seg-btn" type="button">重置视图</button>
+            <button id="btn-graph-zoom-in" class="seg-btn" type="button">＋</button>
+          </div>
+          <button id="btn-graph-zhi" class="btn active" type="button">显示六爻之卦</button>
+        </div>
+        <div class="graph-stage" id="graph-stage">
+          <svg id="graph-svg" class="graph-svg" viewBox="0 0 900 620"></svg>
+          <div class="graph-legend">
+            <div style="color:var(--gold);font-family:var(--font-serif);margin-bottom:2px;">卦变图例（点击节点切换中心）</div>
+            <div class="legend-row"><span class="legend-line" style="border-top:2px dashed var(--gold);"></span> 错卦（六爻阴阳全反）</div>
+            <div class="legend-row"><span class="legend-line" style="background:var(--teal);"></span> 综卦（卦体上下颠倒）</div>
+            <div class="legend-row"><span class="legend-line" style="background:var(--plum);"></span> 互卦（二三四与三四五爻）</div>
+            <div class="legend-row"><span class="legend-line" style="background:rgba(212,168,83,0.45);"></span> 之卦（单爻发动所变）</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: IDIOMS & MAXIMS -->
+      <section id="view-idioms" class="view">
+        <div class="idioms-view">
+          <div class="idiom-toolbar">
+            <div>
+              <h2 class="serif" style="font-size:18px;color:var(--gold);">周易典语与成语索引</h2>
+              <div style="font-size:11.5px;color:var(--text-muted);">收录源自《周易》经传的代表性名句与成语，点击直达对应卦爻原文</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input id="idiom-search" class="search-input" style="width:210px;padding-left:12px;" type="text" placeholder="筛选典语或原文…" />
+              <div class="chip-grid" id="idiom-cats"></div>
+            </div>
+          </div>
+          <div id="idiom-grid" class="idiom-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: INTERACTIVE BUILDER & DIVINATION -->
+      <section id="view-builder" class="view">
+        <div class="builder-view">
+          <div style="width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2 class="serif" style="font-size:18px;color:var(--gold);">六爻演卦 · 模拟起卦台</h2>
+              <div style="font-size:11.5px;color:var(--text-muted);">点击任意爻位循环切换「少阳 / 少阴 / 老阳(变) / 老阴(变)」，或使用三钱模拟起卦，实时推演本卦、互卦与之卦</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-cast-coins" class="btn btn-gold" type="button">✦ 三钱起卦</button>
+              <button id="btn-builder-reset" class="btn" type="button">重置六爻</button>
+            </div>
+          </div>
+          <div class="builder-grid">
+            <div class="panel-card">
+              <div style="font-family:var(--font-serif);color:var(--gold);margin-bottom:10px;display:flex;justify-content:space-between;">
+                <span>自下而上（初爻 → 上爻）</span>
+                <span style="font-size:11px;color:var(--text-muted);">点击切换</span>
+              </div>
+              <div id="builder-lines"></div>
+            </div>
+            <div class="panel-card" id="builder-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPLIT-SCREEN COMPARE OVERLAY -->
+      <section id="compare-overlay" class="compare-overlay">
+        <div class="compare-bar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="serif" style="color:var(--gold);font-size:14px;">双卦对照</span>
+            <select id="cmp-left" class="compare-select"></select>
+            <button id="btn-cmp-swap" class="btn btn-sm" type="button" title="交换左右">⇄</button>
+            <select id="cmp-right" class="compare-select"></select>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button id="btn-cmp-cuo" class="btn btn-sm" type="button">设左卦错卦</button>
+            <button id="btn-cmp-zong" class="btn btn-sm" type="button">设左卦综卦</button>
+            <button id="btn-cmp-hu" class="btn btn-sm" type="button">设左卦互卦</button>
+            <button id="btn-cmp-close" class="btn btn-sm btn-gold" type="button">退出对照 ×</button>
+          </div>
+        </div>
+        <div class="compare-body" id="compare-body"></div>
+      </section>
+    </main>
+
+    <!-- Right-Side Detail Drawer -->
+    <aside id="detail-drawer" class="detail-drawer">
+      <div class="drawer-top">
+        <div style="display:flex;gap:5px;">
+          <button id="btn-prev-gua" class="btn btn-sm" type="button">‹ 上一卦</button>
+          <button id="btn-next-gua" class="btn btn-sm" type="button">下一卦 ›</button>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button id="btn-drawer-compare" class="btn btn-sm" type="button" title="与错卦并列对照">对照</button>
+          <button id="btn-drawer-graph" class="btn btn-sm" type="button" title="在卦变图中查看">卦变</button>
+          <button id="btn-drawer-close" class="btn btn-sm" type="button" title="收起详注">×</button>
+        </div>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- About / Sources Modal -->
+<div id="about-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 class="serif" style="font-size:17px;color:var(--gold);">文献体例与象数说明</h3>
+      <button id="btn-about-close" class="btn btn-sm" type="button">关闭 ×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--text-secondary);line-height:1.7;">
+      <p><strong style="color:var(--text-primary);">底本与经传分层：</strong>本图谱收录传世通行本《周易》六十四卦全部卦名、卦辞、大象传与三百八十四爻辞（简体校订）。界面中明确区分《周易》本经（卦辞、爻辞）与《十翼》（大象传），以及现代简注要义。</p>
+      <p><strong style="color:var(--text-primary);">四种图谱排列：</strong></p>
+      <ul style="padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+        <li><strong>先天方圆图：</strong>依北宋邵雍《皇极经世》先天六十四卦方圆图排列，外圆按复→乾（左升）、姤→坤（右降）成环，内方按乾兑离震巽坎艮坤八八成阵。</li>
+        <li><strong>八卦矩阵：</strong>横轴为上卦（外卦）、纵轴为下卦（内卦），一览八卦相荡所生六十四重卦。</li>
+        <li><strong>京房八宫：</strong>依西汉京房八宫卦序（乾、坎、艮、震、巽、离、坤、兑），标示本宫至归魂八等、世应爻位及五行归属。</li>
+        <li><strong>文王序卦：</strong>依《周易》上下经（1–30、31–64）传统次序，按三十二对「非覆即变（错综）」成对排布。</li>
+      </ul>
+      <p><strong style="color:var(--text-primary);">卦变关系定义：</strong>错卦为六爻阴阳全反；综卦为六爻上下颠倒（对称卦如乾、坤、颐、大过、坎、离、中孚、小过之综卦为其自身）；互卦取二三四爻为下卦、三四五爻为上卦；之卦为单爻或多爻发动所变之卦。</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DATA = {"trigrams":{"乾":{"bits":"111","nature":"天","element":"金","en":"Heaven","attr":"健","fuxi":1,"symbol":"☰"},"兑":{"bits":"110","nature":"泽","element":"金","en":"Lake","attr":"说","fuxi":2,"symbol":"☱"},"离":{"bits":"101","nature":"火","element":"火","en":"Fire","attr":"丽","fuxi":3,"symbol":"☲"},"震":{"bits":"100","nature":"雷","element":"木","en":"Thunder","attr":"动","fuxi":4,"symbol":"☳"},"巽":{"bits":"011","nature":"风","element":"木","en":"Wind","attr":"入","fuxi":5,"symbol":"☴"},"坎":{"bits":"010","nature":"水","element":"水","en":"Water","attr":"陷","fuxi":6,"symbol":"☵"},"艮":{"bits":"001","nature":"山","element":"土","en":"Mountain","attr":"止","fuxi":7,"symbol":"☶"},"坤":{"bits":"000","nature":"地","element":"土","en":"Earth","attr":"顺","fuxi":8,"symbol":"☷"}},"palaceOrder":["乾","坎","艮","震","巽","离","坤","兑"],"rankNames":["本宫","一世","二世","三世","四世","五世","游魂","归魂"],"hexagrams":[{"num":1,"name":"乾","full":"乾为天","pinyin":"Qián","en":"The Creative","upper":"乾","lower":"乾","bits":"111111","unicode":"䷀","section":"上经","yangCount":6,"guaci":"元，亨，利，贞。","daxiang":"天行健，君子以自强不息。","summary":"纯阳刚健，生生不息，潜修待时，飞龙在天而戒亢满。","lines":["潜龙，勿用。","见龙在田，利见大人。","君子终日乾乾，夕惕若，厉无咎。","或跃在渊，无咎。","飞龙在天，利见大人。","亢龙，有悔。"],"cuo":2,"zong":1,"hu":1,"zhi":[44,13,10,9,14,43],"palace":"乾","palaceIdx":0,"element":"金","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":2,"name":"坤","full":"坤为地","pinyin":"Kūn","en":"The Receptive","upper":"坤","lower":"坤","bits":"000000","unicode":"䷁","section":"上经","yangCount":0,"guaci":"元，亨，利牝马之贞。君子有攸往，先迷后得主，利。西南得朋，东北丧朋。安贞，吉。","daxiang":"地势坤，君子以厚德载物。","summary":"纯阴柔顺，厚载万物，顺承天道，守正含章而戒争先。","lines":["履霜，坚冰至。","直，方，大，不习无不利。","含章可贞。或从王事，无成有终。","括囊，无咎无誉。","黄裳，元吉。","龙战于野，其血玄黄。"],"cuo":1,"zong":2,"hu":2,"zhi":[24,7,15,16,8,23],"palace":"坤","palaceIdx":6,"element":"土","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":3,"name":"屯","full":"水雷屯","pinyin":"Zhūn","en":"Difficulty at the Beginning","upper":"坎","lower":"震","bits":"100010","unicode":"䷂","section":"上经","yangCount":2,"guaci":"元，亨，利，贞。勿用有攸往，利建侯。","daxiang":"云雷，屯；君子以经纶。","summary":"草木初生，始动遇险，宜立基建侯、经纶筹谋，不可轻进。","lines":["磐桓，利居贞，利建侯。","屯如邅如，乘马班如。匪寇婚媾，女子贞不字，十年乃字。","即鹿无虞，惟入于林中，君子几不如舍，往吝。","乘马班如，求婚媾，往吉，无不利。","屯其膏，小贞吉，大贞凶。","乘马班如，泣血涟如。"],"cuo":50,"zong":4,"hu":23,"zhi":[8,60,63,17,24,42],"palace":"坎","palaceIdx":1,"element":"水","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":4,"name":"蒙","full":"山水蒙","pinyin":"Méng","en":"Youthful Folly","upper":"艮","lower":"坎","bits":"010001","unicode":"䷃","section":"上经","yangCount":2,"guaci":"亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。","daxiang":"山下出泉，蒙；君子以果行育德。","summary":"蒙昧初启，山下出泉，以诚求学、以正养蒙，果行育德。","lines":["发蒙，利用刑人，用说桎梏，以往吝。","包蒙吉，纳妇吉，子克家。","勿用取女，见金夫，不有躬，无攸利。","困蒙，吝。","童蒙，吉。","击蒙，不利为寇，利御寇。"],"cuo":49,"zong":3,"hu":24,"zhi":[41,23,18,64,59,7],"palace":"离","palaceIdx":5,"element":"火","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":5,"name":"需","full":"水天需","pinyin":"Xū","en":"Waiting","upper":"坎","lower":"乾","bits":"111010","unicode":"䷄","section":"上经","yangCount":4,"guaci":"有孚，光亨，贞吉。利涉大川。","daxiang":"云上于天，需；君子以饮食宴乐。","summary":"险在前而刚健不陷，守信待时，蓄力以待时机成熟。","lines":["需于郊，利用恒，无咎。","需于沙，小有言，终吉。","需于泥，致寇至。","需于血，出自穴。","需于酒食，贞吉。","入于穴，有不速之客三人来，敬之终吉。"],"cuo":35,"zong":6,"hu":38,"zhi":[48,63,60,43,11,9],"palace":"坤","palaceIdx":6,"element":"土","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":6,"name":"讼","full":"天水讼","pinyin":"Sòng","en":"Conflict","upper":"乾","lower":"坎","bits":"010111","unicode":"䷅","section":"上经","yangCount":4,"guaci":"有孚，窒惕，中吉，终凶。利见大人，不利涉大川。","daxiang":"天与水违行，讼；君子以作事谋始。","summary":"天水违行而生争讼，宜谋始慎断、得中而止，不可终讼。","lines":["不永所事，小有言，终吉。","不克讼，归而逋，其邑人三百户，无眚。","食旧德，贞厉，终吉。或从王事，无成。","不克讼，复即命，渝安贞，吉。","讼，元吉。","或锡之鞶带，终朝三褫之。"],"cuo":36,"zong":5,"hu":37,"zhi":[10,12,44,59,64,47],"palace":"离","palaceIdx":5,"element":"火","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":7,"name":"师","full":"地水师","pinyin":"Shī","en":"The Army","upper":"坤","lower":"坎","bits":"010000","unicode":"䷆","section":"上经","yangCount":1,"guaci":"贞，丈人吉，无咎。","daxiang":"地中有水，师；君子以容民畜众。","summary":"统众行师，以正为本，任德高望重之丈人，容民畜众。","lines":["师出以律，否臧凶。","在师中，吉无咎，王三锡命。","师或舆尸，凶。","师左次，无咎。","田有禽，利执言，无咎。长子帅师，弟子舆尸，贞凶。","大君有命，开国承家，小人勿用。"],"cuo":13,"zong":8,"hu":24,"zhi":[19,2,46,40,29,4],"palace":"坎","palaceIdx":1,"element":"水","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":8,"name":"比","full":"水地比","pinyin":"Bǐ","en":"Holding Together","upper":"坎","lower":"坤","bits":"000010","unicode":"䷇","section":"上经","yangCount":1,"guaci":"吉。原筮元永贞，无咎。不宁方来，后夫凶。","daxiang":"地上有水，比；先王以建万国，亲诸侯。","summary":"水行地上，亲辅比合，以元永贞之心团结众人，莫失先机。","lines":["有孚比之，无咎。有孚盈缶，终来有他吉。","比之自内，贞吉。","比之匪人。","外比之，贞吉。","显比，王用三驱，失前禽。邑人不诫，吉。","比之无首，凶。"],"cuo":14,"zong":7,"hu":23,"zhi":[3,29,39,45,2,20],"palace":"坤","palaceIdx":6,"element":"土","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":9,"name":"小畜","full":"风天小畜","pinyin":"Xiǎo Xù","en":"Small Taming","upper":"巽","lower":"乾","bits":"111011","unicode":"䷈","section":"上经","yangCount":5,"guaci":"亨。密云不雨，自我西郊。","daxiang":"风行天上，小畜；君子以懿文德。","summary":"以柔蓄刚，积蓄尚浅，如密云未雨，宜修养文德、渐积力量。","lines":["复自道，何其咎，吉。","牵复，吉。","舆说辐，夫妻反目。","有孚，血去惕出，无咎。","有孚挛如，富以其邻。","既雨既处，尚德载，妇贞厉。月几望，君子征凶。"],"cuo":16,"zong":10,"hu":38,"zhi":[57,37,61,1,26,5],"palace":"巽","palaceIdx":4,"element":"木","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":10,"name":"履","full":"天泽履","pinyin":"Lǚ","en":"Treading","upper":"乾","lower":"兑","bits":"110111","unicode":"䷉","section":"上经","yangCount":5,"guaci":"履虎尾，不咥人，亨。","daxiang":"上天下泽，履；君子以辨上下，定民志。","summary":"礼法践行，如履虎尾而以和悦处之，辨上下、定民志则亨通。","lines":["素履，往无咎。","履道坦坦，幽人贞吉。","眇能视，跛能履，履虎尾，咥人，凶。武人为于大君。","履虎尾，愬愬，终吉。","夬履，贞厉。","视履考祥，其旋元吉。"],"cuo":15,"zong":9,"hu":37,"zhi":[6,25,1,61,38,58],"palace":"艮","palaceIdx":2,"element":"土","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":11,"name":"泰","full":"地天泰","pinyin":"Tài","en":"Peace","upper":"坤","lower":"乾","bits":"111000","unicode":"䷊","section":"上经","yangCount":3,"guaci":"小往大来，吉亨。","daxiang":"天地交，泰；后以财成天地之道，辅相天地之宜，以左右民。","summary":"天地交泰，上下志同，小往大来，盛时尤须居安思危。","lines":["拔茅茹，以其汇，征吉。","包荒，用冯河，不遐遗，朋亡，得尚于中行。","无平不陂，无往不复，艰贞无咎。勿恤其孚，于食有福。","翩翩，不富以其邻，不戒以孚。","帝乙归妹，以祉元吉。","城复于隍，勿用师。自邑告命，贞吝。"],"cuo":12,"zong":12,"hu":54,"zhi":[46,36,19,34,5,26],"palace":"坤","palaceIdx":6,"element":"土","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":12,"name":"否","full":"天地否","pinyin":"Pǐ","en":"Standstill","upper":"乾","lower":"坤","bits":"000111","unicode":"䷋","section":"上经","yangCount":3,"guaci":"否之匪人，不利君子贞，大往小来。","daxiang":"天地不交，否；君子以俭德辟难，不可荣以禄。","summary":"天地不交，闭塞不通，君子俭德辟难、守正待时，终将否极泰来。","lines":["拔茅茹，以其汇，贞吉亨。","包承，小人吉，大人否，亨。","包羞。","有命无咎，畴离祉。","休否，大人吉。其亡其亡，系于苞桑。","倾否，先否后喜。"],"cuo":11,"zong":11,"hu":53,"zhi":[25,6,33,20,35,45],"palace":"乾","palaceIdx":0,"element":"金","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":13,"name":"同人","full":"天火同人","pinyin":"Tóng Rén","en":"Fellowship","upper":"乾","lower":"离","bits":"101111","unicode":"䷌","section":"上经","yangCount":5,"guaci":"同人于野，亨。利涉大川，利君子贞。","daxiang":"天与火，同人；君子以类族辨物。","summary":"宽广同心，同人于野而无私蔽，类族辨物，合众力以涉大川。","lines":["同人于门，无咎。","同人于宗，吝。","伏戎于莽，升其高陵，三岁不兴。","乘其墉，弗克攻，吉。","同人，先号咷而后笑，大师克相遇。","同人于郊，无悔。"],"cuo":7,"zong":14,"hu":44,"zhi":[33,1,25,37,30,49],"palace":"离","palaceIdx":5,"element":"火","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":14,"name":"大有","full":"火天大有","pinyin":"Dà Yǒu","en":"Great Possession","upper":"离","lower":"乾","bits":"111101","unicode":"䷍","section":"上经","yangCount":5,"guaci":"元亨。","daxiang":"火在天上，大有；君子以遏恶扬善，顺天休命。","summary":"火耀中天，万物丰饶，以谦明居大有，遏恶扬善、顺天休命。","lines":["无交害，匪咎，艰则无咎。","大车以载，有攸往，无咎。","公用亨于天子，小人弗克。","匪其彭，无咎。","厥孚交如，威如，吉。","自天佑之，吉无不利。"],"cuo":8,"zong":13,"hu":43,"zhi":[50,30,38,26,1,34],"palace":"乾","palaceIdx":0,"element":"金","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":15,"name":"谦","full":"地山谦","pinyin":"Qiān","en":"Modesty","upper":"坤","lower":"艮","bits":"001000","unicode":"䷎","section":"上经","yangCount":1,"guaci":"亨，君子有终。","daxiang":"地中有山，谦；君子以裒多益寡，称物平施。","summary":"内高外卑，地中有山，六爻皆吉，裒多益寡、谦尊而光。","lines":["谦谦君子，用涉大川，吉。","鸣谦，贞吉。","劳谦，君子有终，吉。","无不利，撝谦。","不富以其邻，利用侵伐，无不利。","鸣谦，利用行师，征邑国。"],"cuo":10,"zong":16,"hu":40,"zhi":[36,46,2,62,39,52],"palace":"兑","palaceIdx":7,"element":"金","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":16,"name":"豫","full":"雷地豫","pinyin":"Yù","en":"Enthusiasm","upper":"震","lower":"坤","bits":"000100","unicode":"䷏","section":"上经","yangCount":1,"guaci":"利建侯行师。","daxiang":"雷出地奋，豫；先王以作乐崇德，殷荐之上帝，以配祖考。","summary":"雷动于地，顺动和乐，作乐崇德、未雨绸缪，戒溺于逸豫。","lines":["鸣豫，凶。","介于石，不终日，贞吉。","盱豫，悔；迟有悔。","由豫，大有得。勿疑，朋盍簪。","贞疾，恒不死。","冥豫，成有渝，无咎。"],"cuo":9,"zong":15,"hu":39,"zhi":[51,40,62,2,45,35],"palace":"震","palaceIdx":3,"element":"木","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":17,"name":"随","full":"泽雷随","pinyin":"Suí","en":"Following","upper":"兑","lower":"震","bits":"100110","unicode":"䷐","section":"上经","yangCount":3,"guaci":"元，亨，利，贞，无咎。","daxiang":"泽中有雷，随；君子以向晦入宴息。","summary":"顺时而随，动而悦服，随时变通而不失其正，劳逸有节。","lines":["官有渝，贞吉。出门交有功。","系小子，失丈夫。","系丈夫，失小子。随有求得，利居贞。","随有获，贞凶。有孚在道，以明，何咎。","孚于嘉，吉。","拘系之，乃从维之，王用亨于西山。"],"cuo":18,"zong":18,"hu":53,"zhi":[45,58,49,3,51,25],"palace":"震","palaceIdx":3,"element":"木","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":18,"name":"蛊","full":"山风蛊","pinyin":"Gǔ","en":"Work on the Decayed","upper":"艮","lower":"巽","bits":"011001","unicode":"䷑","section":"上经","yangCount":3,"guaci":"元亨，利涉大川。先甲三日，后甲三日。","daxiang":"山下有风，蛊；君子以振民育德。","summary":"器久生蠹，积弊当革，审始虑终（先甲后甲），振民育德以兴新。","lines":["干父之蛊，有子，考无咎，厉终吉。","干母之蛊，不可贞。","干父之蛊，小有悔，无大咎。","裕父之蛊，往见吝。","干父之蛊，用誉。","不事王侯，高尚其事。"],"cuo":17,"zong":17,"hu":54,"zhi":[26,52,4,50,57,46],"palace":"巽","palaceIdx":4,"element":"木","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":19,"name":"临","full":"地泽临","pinyin":"Lín","en":"Approach","upper":"坤","lower":"兑","bits":"110000","unicode":"䷒","section":"上经","yangCount":2,"guaci":"元，亨，利，贞。至于八月有凶。","daxiang":"泽上有地，临；君子以教思无穷，容保民无疆。","summary":"阳气渐长，以大临小，教思无穷、容保万民，然盛极须防消长。","lines":["咸临，贞吉。","咸临，吉，无不利。","甘临，无攸利。既忧之，无咎。","至临，无咎。","知临，大君之宜，吉。","敦临，吉，无咎。"],"cuo":33,"zong":20,"hu":24,"zhi":[7,24,11,54,60,41],"palace":"坤","palaceIdx":6,"element":"土","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":20,"name":"观","full":"风地观","pinyin":"Guān","en":"Contemplation","upper":"巽","lower":"坤","bits":"000011","unicode":"䷓","section":"上经","yangCount":2,"guaci":"盥而不荐，有孚颙若。","daxiang":"风行地上，观；先王以省方观民设教。","summary":"风行地上，仰观俯察，以诚敬立表率，省方观民而设教。","lines":["童观，小人无咎，君子吝。","窥观，利女贞。","观我生，进退。","观国之光，利用宾于王。","观我生，君子无咎。","观其生，君子无咎。"],"cuo":34,"zong":19,"hu":23,"zhi":[42,59,53,12,23,8],"palace":"乾","palaceIdx":0,"element":"金","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":21,"name":"噬嗑","full":"火雷噬嗑","pinyin":"Shì Kè","en":"Biting Through","upper":"离","lower":"震","bits":"100101","unicode":"䷔","section":"上经","yangCount":3,"guaci":"亨，利用狱。","daxiang":"雷电，噬嗑；先王以明罚敕法。","summary":"颐中有物，必啮合而后通，如雷电交作，明罚敕法以除梗阻。","lines":["屦校灭趾，无咎。","噬肤灭鼻，无咎。","噬腊肉，遇毒，小吝，无咎。","噬干胏，得金矢，利艰贞，吉。","噬干肉，得黄金，贞厉，无咎。","何校灭耳，凶。"],"cuo":48,"zong":22,"hu":39,"zhi":[35,38,30,27,25,51],"palace":"巽","palaceIdx":4,"element":"木","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":22,"name":"贲","full":"山火贲","pinyin":"Bì","en":"Grace","upper":"艮","lower":"离","bits":"101001","unicode":"䷕","section":"上经","yangCount":3,"guaci":"亨，小利有攸往。","daxiang":"山下有火，贲；君子以明庶政，无敢折狱。","summary":"山下有火，文饰辉映，质文相宜而以白贲返朴为归。","lines":["贲其趾，舍车而徒。","贲其须。","贲如濡如，永贞吉。","贲如皤如，白马翰如，匪寇婚媾。","贲于丘园，束帛戋戋，吝，终吉。","白贲，无咎。"],"cuo":47,"zong":21,"hu":40,"zhi":[52,26,27,30,37,36],"palace":"艮","palaceIdx":2,"element":"土","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":23,"name":"剥","full":"山地剥","pinyin":"Bō","en":"Splitting Apart","upper":"艮","lower":"坤","bits":"000001","unicode":"䷖","section":"上经","yangCount":1,"guaci":"不利有攸往。","daxiang":"山附于地，剥；上以厚下安宅。","summary":"群阴剥阳，仅余硕果，宜顺止静守、厚下安宅，待剥极而复。","lines":["剥床以足，蔑贞凶。","剥床以辨，蔑贞凶。","剥之，无咎。","剥床以肤，凶。","贯鱼以宫人宠，无不利。","硕果不食，君子得舆，小人剥庐。"],"cuo":43,"zong":24,"hu":2,"zhi":[27,4,52,35,20,2],"palace":"乾","palaceIdx":0,"element":"金","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":24,"name":"复","full":"地雷复","pinyin":"Fù","en":"Return","upper":"坤","lower":"震","bits":"100000","unicode":"䷗","section":"上经","yangCount":1,"guaci":"亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。","daxiang":"雷在地中，复；先王以至日闭关，商旅不行，后不省方。","summary":"一阳来复，冬至生机初动，七日来复，宜静养微阳、改过迁善。","lines":["不远复，无祗悔，元吉。","休复，吉。","频复，厉无咎。","中行独复。","敦复，无悔。","迷复，凶，有灾眚。用行师，终有大败，以其国君凶，至于十年不克征。"],"cuo":44,"zong":23,"hu":2,"zhi":[2,19,36,51,3,27],"palace":"坤","palaceIdx":6,"element":"土","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":25,"name":"无妄","full":"天雷无妄","pinyin":"Wú Wàng","en":"Innocence","upper":"乾","lower":"震","bits":"100111","unicode":"䷘","section":"上经","yangCount":4,"guaci":"元，亨，利，贞。其匪正有眚，不利有攸往。","daxiang":"天下雷行，物与无妄；先王以茂对时育万物。","summary":"顺天而动，真诚无妄，守正则亨，稍涉私妄即生灾眚。","lines":["无妄，往吉。","不耕获，不菑畲，则利有攸往。","无妄之灾，或系之牛，行人之得，邑人之灾。","可贞，无咎。","无妄之疾，勿药有喜。","无妄，行有眚，无攸利。"],"cuo":46,"zong":26,"hu":53,"zhi":[12,10,13,42,21,17],"palace":"巽","palaceIdx":4,"element":"木","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":26,"name":"大畜","full":"山天大畜","pinyin":"Dà Xù","en":"Great Taming","upper":"艮","lower":"乾","bits":"111001","unicode":"䷙","section":"上经","yangCount":4,"guaci":"利贞，不家食吉，利涉大川。","daxiang":"天在山中，大畜；君子以多识前言往行，以畜其德。","summary":"天在山中，厚积博蓄，多识前言往行以养大德，蓄极则通。","lines":["有厉，利已。","舆说輹。","良马逐，利艰贞。曰闲舆卫，利有攸往。","童牛之牿，元吉。","豮豕之牙，吉。","何天之衢，亨。"],"cuo":45,"zong":25,"hu":54,"zhi":[18,22,41,14,9,11],"palace":"艮","palaceIdx":2,"element":"土","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":27,"name":"颐","full":"山雷颐","pinyin":"Yí","en":"Nourishment","upper":"艮","lower":"震","bits":"100001","unicode":"䷚","section":"上经","yangCount":2,"guaci":"贞吉。观颐，自求口实。","daxiang":"山下有雷，颐；君子以慎言语，节饮食。","summary":"上止下动如颐口，养正为吉，慎言语、节饮食，自食其力。","lines":["舍尔灵龟，观我朵颐，凶。","颠颐，拂经，于丘颐，征凶。","拂颐，贞凶，十年勿用，无攸利。","颠颐，吉，虎视眈眈，其欲逐逐，无咎。","拂经，居贞吉，不可涉大川。","由颐，厉吉，利涉大川。"],"cuo":28,"zong":27,"hu":2,"zhi":[23,41,22,21,42,24],"palace":"巽","palaceIdx":4,"element":"木","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":28,"name":"大过","full":"泽风大过","pinyin":"Dà Guò","en":"Preponderance of the Great","upper":"兑","lower":"巽","bits":"011110","unicode":"䷛","section":"上经","yangCount":4,"guaci":"栋桡，利有攸往，亨。","daxiang":"泽灭木，大过；君子以独立不惧，遁世无闷。","summary":"阳过本末弱，如栋梁承重而曲，当以非凡魄力独立不惧、力挽狂澜。","lines":["藉用白茅，无咎。","枯杨生稊，老夫得其女妻，无不利。","栋桡，凶。","栋隆，吉；有它吝。","枯杨生华，老妇得其士夫，无咎无誉。","过涉灭顶，凶，无咎。"],"cuo":27,"zong":28,"hu":1,"zhi":[43,31,47,48,32,44],"palace":"震","palaceIdx":3,"element":"木","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":29,"name":"坎","full":"坎为水","pinyin":"Kǎn","en":"The Abysmal","upper":"坎","lower":"坎","bits":"010010","unicode":"䷜","section":"上经","yangCount":2,"guaci":"习坎，有孚，维心亨，行有尚。","daxiang":"水洊至，习坎；君子以常德行，习教事。","summary":"重险相连，水流不盈，唯以诚信维心、常修德行，方能出险。","lines":["习坎，入于坎窞，凶。","坎有险，求小得。","来之坎坎，险且枕，入于坎窞，勿用。","樽酒簋贰，用缶，纳约自牖，终无咎。","坎不盈，祗既平，无咎。","系用徽纆，置于丛棘，三岁不得，凶。"],"cuo":30,"zong":29,"hu":27,"zhi":[60,8,48,47,7,59],"palace":"坎","palaceIdx":1,"element":"水","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":30,"name":"离","full":"离为火","pinyin":"Lí","en":"The Clinging","upper":"离","lower":"离","bits":"101101","unicode":"䷝","section":"上经","yangCount":4,"guaci":"利贞，亨。畜牝牛，吉。","daxiang":"明两作，离；大人以继明照于四方。","summary":"重明丽正，柔顺中正，如日月丽天、继明照于四方。","lines":["履错然，敬之无咎。","黄离，元吉。","日昃之离，不鼓缶而歌，则大耋之嗟，凶。","突如其来如，焚如，死如，弃如。","出涕沱若，戚嗟若，吉。","王用出征，有嘉折首，获匪其丑，无咎。"],"cuo":29,"zong":30,"hu":28,"zhi":[56,14,21,22,13,55],"palace":"离","palaceIdx":5,"element":"火","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":31,"name":"咸","full":"泽山咸","pinyin":"Xián","en":"Influence","upper":"兑","lower":"艮","bits":"001110","unicode":"䷞","section":"下经","yangCount":3,"guaci":"亨，利贞，取女吉。","daxiang":"山上有泽，咸；君子以虚受人。","summary":"下经之首，少男少女相感，无心之感最为至诚，以虚受人。","lines":["咸其拇。","咸其腓，凶，居吉。","咸其股，执其随，往吝。","贞吉悔亡，憧憧往来，朋从尔思。","咸其脢，无悔。","咸其辅、颊、舌。"],"cuo":41,"zong":32,"hu":44,"zhi":[49,28,45,39,62,33],"palace":"兑","palaceIdx":7,"element":"金","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":32,"name":"恒","full":"雷风恒","pinyin":"Héng","en":"Duration","upper":"震","lower":"巽","bits":"011100","unicode":"䷟","section":"下经","yangCount":3,"guaci":"亨，无咎，利贞，利有攸往。","daxiang":"雷风，恒；君子以立不易方。","summary":"雷风相与，持久常道，守正立不易方，而又随时变易以恒久。","lines":["浚恒，贞凶，无攸利。","悔亡。","不恒其德，或承之羞，贞吝。","田无禽。","恒其德，贞，妇人吉，夫子凶。","振恒，凶。"],"cuo":42,"zong":31,"hu":43,"zhi":[34,62,40,46,28,50],"palace":"震","palaceIdx":3,"element":"木","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":33,"name":"遁","full":"天山遁","pinyin":"Dùn","en":"Retreat","upper":"乾","lower":"艮","bits":"001111","unicode":"䷠","section":"下经","yangCount":4,"guaci":"亨，小利贞。","daxiang":"天下有山，遁；君子以远小人，不恶而严。","summary":"阴渐浸长，知机而退，以退为进，远小人而不恶而严。","lines":["遁尾，厉，勿用有攸往。","执之用黄牛之革，莫之胜说。","系遁，有疾厉，畜臣妾吉。","好遁，君子吉，小人否。","嘉遁，贞吉。","肥遁，无不利。"],"cuo":19,"zong":34,"hu":44,"zhi":[13,44,12,53,56,31],"palace":"乾","palaceIdx":0,"element":"金","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":34,"name":"大壮","full":"雷天大壮","pinyin":"Dà Zhuàng","en":"Great Power","upper":"震","lower":"乾","bits":"111100","unicode":"䷡","section":"下经","yangCount":4,"guaci":"利贞。","daxiang":"雷在天上，大壮；君子以非礼弗履。","summary":"四阳壮盛，声势浩大，壮不可恃，非礼弗履、以正节刚则吉。","lines":["壮于趾，征凶，有孚。","贞吉。","小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。","贞吉悔亡，藩决不羸，壮于大舆之輹。","丧羊于易，无悔。","羝羊触藩，不能退，不能遂，无攸利，艰则吉。"],"cuo":20,"zong":33,"hu":43,"zhi":[32,55,54,11,43,14],"palace":"坤","palaceIdx":6,"element":"土","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":35,"name":"晋","full":"火地晋","pinyin":"Jìn","en":"Progress","upper":"离","lower":"坤","bits":"000101","unicode":"䷢","section":"下经","yangCount":2,"guaci":"康侯用锡马蕃庶，昼日三接。","daxiang":"明出地上，晋；君子以自昭明德。","summary":"日出地上，光明进升，顺而丽明，自昭明德而受赏拔。","lines":["晋如摧如，贞吉。罔孚，裕无咎。","晋如愁如，贞吉。受兹介福，于其王母。","众允，悔亡。","晋如鼫鼠，贞厉。","悔亡，失得勿恤，往吉，无不利。","晋其角，维用伐邑，厉吉无咎，贞吝。"],"cuo":5,"zong":36,"hu":39,"zhi":[21,64,56,23,12,16],"palace":"乾","palaceIdx":0,"element":"金","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":36,"name":"明夷","full":"地火明夷","pinyin":"Míng Yí","en":"Darkening of the Light","upper":"坤","lower":"离","bits":"101000","unicode":"䷣","section":"下经","yangCount":2,"guaci":"利艰贞。","daxiang":"明入地中，明夷；君子以莅众，用晦而明。","summary":"日入地中，光明受创，处暗世当内文明而外柔顺，用晦而明。","lines":["明夷于飞，垂其翼。君子于行，三日不食，有攸往，主人有言。","明夷，夷于左股，用拯马壮，吉。","明夷于南狩，得其大首，不可疾贞。","入于左腹，获明夷之心，于出门庭。","箕子之明夷，利贞。","不明晦，初登于天，后入于地。"],"cuo":6,"zong":35,"hu":40,"zhi":[15,11,24,55,63,22],"palace":"坎","palaceIdx":1,"element":"水","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":37,"name":"家人","full":"风火家人","pinyin":"Jiā Rén","en":"The Family","upper":"巽","lower":"离","bits":"101011","unicode":"䷤","section":"下经","yangCount":4,"guaci":"利女贞。","daxiang":"风自火出，家人；君子以言有物，而行有恒。","summary":"风自火出，由内及外，正家而天下定，言有物、行有恒。","lines":["闲有家，悔亡。","无攸遂，在中馈，贞吉。","家人嗃嗃，悔厉吉；妇子嘻嘻，终吝。","富家，大吉。","王假有家，勿恤，吉。","有孚威如，终吉。"],"cuo":40,"zong":38,"hu":64,"zhi":[53,9,42,13,22,63],"palace":"巽","palaceIdx":4,"element":"木","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":38,"name":"睽","full":"火泽睽","pinyin":"Kuí","en":"Opposition","upper":"离","lower":"兑","bits":"110101","unicode":"䷥","section":"下经","yangCount":4,"guaci":"小事吉。","daxiang":"上火下泽，睽；君子以同而异。","summary":"火炎上、泽润下，乖违相异，宜求同存异、化解猜疑以合通。","lines":["悔亡，丧马勿逐，自复；见恶人，无咎。","遇主于巷，无咎。","见舆曳，其牛掣，其人天且劓，无初有终。","睽孤，遇元夫，交孚，厉无咎。","悔亡，厥宗噬肤，往何咎。","睽孤，见豕负涂，载鬼一车，先张之弧，后说之弧，匪寇婚媾，往遇雨则吉。"],"cuo":39,"zong":37,"hu":63,"zhi":[64,21,14,41,10,54],"palace":"艮","palaceIdx":2,"element":"土","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":39,"name":"蹇","full":"水山蹇","pinyin":"Jiǎn","en":"Obstruction","upper":"坎","lower":"艮","bits":"001010","unicode":"䷦","section":"下经","yangCount":2,"guaci":"利西南，不利东北；利见大人，贞吉。","daxiang":"山上有水，蹇；君子以反身修德。","summary":"前险后止，步履维艰，见险能止为智，宜反身修德、求助贤明。","lines":["往蹇，来誉。","王臣蹇蹇，匪躬之故。","往蹇，来反。","往蹇，来连。","大蹇，朋来。","往蹇，来硕，吉，利见大人。"],"cuo":38,"zong":40,"hu":64,"zhi":[63,48,8,31,15,53],"palace":"兑","palaceIdx":7,"element":"金","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":40,"name":"解","full":"雷水解","pinyin":"Xiè","en":"Deliverance","upper":"震","lower":"坎","bits":"010100","unicode":"䷧","section":"下经","yangCount":2,"guaci":"利西南，无所往，其来复吉。有攸往，夙吉。","daxiang":"雷雨作，解；君子以赦过宥罪。","summary":"雷雨交作，险难舒解，宜宽仁赦过、及早行动以复常轨。","lines":["无咎。","田获三狐，得黄矢，贞吉。","负且乘，致寇至，贞吝。","解而拇，朋至斯孚。","君子维有解，吉，有孚于小人。","公用射隼于高墉之上，获之，无不利。"],"cuo":37,"zong":39,"hu":63,"zhi":[54,16,32,7,47,64],"palace":"震","palaceIdx":3,"element":"木","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":41,"name":"损","full":"山泽损","pinyin":"Sǔn","en":"Decrease","upper":"艮","lower":"兑","bits":"110001","unicode":"䷨","section":"下经","yangCount":3,"guaci":"有孚，元吉，无咎，可贞，利有攸往。曷之用，二簋可用享。","daxiang":"山下有泽，损；君子以惩忿窒欲。","summary":"损下益上，贵在诚信得时，修身以惩忿窒欲为要，简朴亦可致敬。","lines":["已事遄往，无咎，酌损之。","利贞，征凶，弗损益之。","三人行，则损一人；一人行，则得其友。","损其疾，使遄有喜，无咎。","或益之十朋之龟，弗克违，元吉。","弗损益之，无咎，贞吉，利有攸往，得臣无家。"],"cuo":31,"zong":42,"hu":24,"zhi":[4,27,26,38,61,19],"palace":"艮","palaceIdx":2,"element":"土","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":42,"name":"益","full":"风雷益","pinyin":"Yì","en":"Increase","upper":"巽","lower":"震","bits":"100011","unicode":"䷩","section":"下经","yangCount":3,"guaci":"利有攸往，利涉大川。","daxiang":"风雷，益；君子以见善则迁，有过则改。","summary":"损上益下，民说无疆，风雷相助，君子见善则迁、有过则改。","lines":["利用为大作，元吉，无咎。","或益之十朋之龟，弗克违，永贞吉。王用享于帝，吉。","益之用凶事，无咎。有孚中行，告公用圭。","中行，告公从，利用为依迁国。","有孚惠心，勿问元吉，有孚惠我德。","莫益之，或击之，立心勿恒，凶。"],"cuo":32,"zong":41,"hu":23,"zhi":[20,61,37,25,27,3],"palace":"巽","palaceIdx":4,"element":"木","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":43,"name":"夬","full":"泽天夬","pinyin":"Guài","en":"Breakthrough","upper":"兑","lower":"乾","bits":"111110","unicode":"䷪","section":"下经","yangCount":5,"guaci":"扬于王庭，孚号，有厉，告自邑，不利即戎，利有攸往。","daxiang":"泽上于天，夬；君子以施禄及下，居德则忌。","summary":"五阳决一阴，公开声讨而不轻用武力，戒骄躁，施禄及下。","lines":["壮于前趾，往不胜为咎。","惕号，莫夜有戎，勿恤。","壮于頄，有凶。君子夬夬，独行遇雨，若濡有愠，无咎。","臀无肤，其行次且。牵羊悔亡，闻言不信。","苋陆夬夬，中行无咎。","无号，终有凶。"],"cuo":23,"zong":44,"hu":1,"zhi":[28,49,58,5,34,1],"palace":"坤","palaceIdx":6,"element":"土","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":44,"name":"姤","full":"天风姤","pinyin":"Gòu","en":"Coming to Meet","upper":"乾","lower":"巽","bits":"011111","unicode":"䷫","section":"下经","yangCount":5,"guaci":"女壮，勿用取女。","daxiang":"天下有风，姤；后以施命诰四方。","summary":"一阴初生于五阳之下，不期而遇，须防微杜渐、施命诰四方。","lines":["系于金柅，贞吉，有攸往，见凶，羸豕孚蹢躅。","包有鱼，无咎，不利宾。","臀无肤，其行次且，厉，无大咎。","包无鱼，起凶。","以杞包瓜，含章，有陨自天。","姤其角，吝，无咎。"],"cuo":24,"zong":43,"hu":1,"zhi":[1,33,6,57,50,28],"palace":"乾","palaceIdx":0,"element":"金","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":45,"name":"萃","full":"泽地萃","pinyin":"Cuì","en":"Gathering Together","upper":"兑","lower":"坤","bits":"000110","unicode":"䷬","section":"下经","yangCount":2,"guaci":"亨。王假有庙，利见大人，亨，利贞。用大牲吉，利有攸往。","daxiang":"泽上于地，萃；君子以除戎器，戒不虞。","summary":"泽聚于地，人心凝聚，聚众必立核心、严戒备，除戎器以戒不虞。","lines":["有孚不终，乃乱乃萃，若号，一握为笑，勿恤，往无咎。","引吉，无咎，孚乃利用禴。","萃如嗟如，无攸利，往无咎，小吝。","大吉，无咎。","萃有位，无咎。匪孚，元永贞，悔亡。","赍咨涕洟，无咎。"],"cuo":26,"zong":46,"hu":53,"zhi":[17,47,31,8,16,12],"palace":"兑","palaceIdx":7,"element":"金","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":46,"name":"升","full":"地风升","pinyin":"Shēng","en":"Pushing Upward","upper":"坤","lower":"巽","bits":"011000","unicode":"䷭","section":"下经","yangCount":2,"guaci":"元亨，用见大人，勿恤，南征吉。","daxiang":"地中生木，升；君子以顺德，积小以高大。","summary":"地中生木，柔顺渐进，顺德积小以高大，循序上升则亨通。","lines":["允升，大吉。","孚乃利用禴，无咎。","升虚邑。","王用亨于岐山，吉，无咎。","贞吉，升阶。","冥升，利于不息之贞。"],"cuo":25,"zong":45,"hu":54,"zhi":[11,15,7,32,48,18],"palace":"震","palaceIdx":3,"element":"木","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":47,"name":"困","full":"泽水困","pinyin":"Kùn","en":"Oppression","upper":"兑","lower":"坎","bits":"010110","unicode":"䷮","section":"下经","yangCount":3,"guaci":"亨，贞，大人吉，无咎，有言不信。","daxiang":"泽无水，困；君子以致命遂志。","summary":"泽水漏竭，穷困窘迫，唯大人守正不屈、致命遂志，方能困而不失其亨。","lines":["臀困于株木，入于幽谷，三岁不觌。","困于酒食，朱绂方来，利用享祀，征凶，无咎。","困于石，据于蒺藜，入于其宫，不见其妻，凶。","来徐徐，困于金车，吝，有终。","劓刖，困于赤绂，乃徐有说，利用祭祀。","困于葛藟，于臲卼，曰动悔。有悔，征吉。"],"cuo":22,"zong":48,"hu":37,"zhi":[58,45,28,29,40,6],"palace":"兑","palaceIdx":7,"element":"金","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":48,"name":"井","full":"水风井","pinyin":"Jǐng","en":"The Well","upper":"坎","lower":"巽","bits":"011010","unicode":"䷯","section":"下经","yangCount":3,"guaci":"改邑不改井，无丧无得，往来井井。汔至，亦未繘井，羸其瓶，凶。","daxiang":"木上有水，井；君子以劳民劝相。","summary":"改邑不改井，源泉常在，泽及众民，唯须修治不辍、功成于终。","lines":["井泥不食，旧井无禽。","井谷射鲋，瓮敝漏。","井渫不食，为我心恻，可用汲，王明，并受其福。","井甃，无咎。","井冽，寒泉食。","井收勿幕，有孚元吉。"],"cuo":21,"zong":47,"hu":38,"zhi":[5,39,29,28,46,57],"palace":"震","palaceIdx":3,"element":"木","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":49,"name":"革","full":"泽火革","pinyin":"Gé","en":"Revolution","upper":"兑","lower":"离","bits":"101110","unicode":"䷰","section":"下经","yangCount":4,"guaci":"巳日乃孚，元亨，利贞，悔亡。","daxiang":"泽中有火，革；君子以治历明时。","summary":"水火相息，革故鼎新，顺天应人、审时取信而后变革，悔亡元亨。","lines":["巩用黄牛之革。","巳日乃革之，征吉，无咎。","征凶，贞厉。革言三就，有孚。","悔亡，有孚改命，吉。","大人虎变，未占有孚。","君子豹变，小人革面，征凶，居贞吉。"],"cuo":4,"zong":50,"hu":44,"zhi":[31,43,17,63,55,13],"palace":"坎","palaceIdx":1,"element":"水","rank":"四世","rankIdx":4,"shi":4,"ying":1},{"num":50,"name":"鼎","full":"火风鼎","pinyin":"Dǐng","en":"The Cauldron","upper":"离","lower":"巽","bits":"011101","unicode":"䷱","section":"下经","yangCount":4,"guaci":"元吉，亨。","daxiang":"木上有火，鼎；君子以正位凝命。","summary":"革故之后以鼎立新，烹饪养贤，稳重端正，正位凝命。","lines":["鼎颠趾，利出否，得妾以其子，无咎。","鼎有实，我仇有疾，不我能即，吉。","鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。","鼎折足，覆公餗，其形渥，凶。","鼎黄耳金铉，利贞。","鼎玉铉，大吉，无不利。"],"cuo":3,"zong":49,"hu":43,"zhi":[14,56,64,18,44,32],"palace":"离","palaceIdx":5,"element":"火","rank":"二世","rankIdx":2,"shi":2,"ying":5},{"num":51,"name":"震","full":"震为雷","pinyin":"Zhèn","en":"The Arousing","upper":"震","lower":"震","bits":"100100","unicode":"䷲","section":"下经","yangCount":2,"guaci":"亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。","daxiang":"洊雷，震；君子以恐惧修省。","summary":"重雷震动，临惊不乱、不丧匕鬯，以恐惧修省化震为亨。","lines":["震来虩虩，后笑言哑哑，吉。","震来厉，亿丧贝，跻于九陵，勿逐，七日得。","震苏苏，震行无眚。","震遂泥。","震往来厉，亿无丧，有事。","震索索，视矍矍，征凶。震不于其躬，于其邻，无咎。婚媾有言。"],"cuo":57,"zong":52,"hu":39,"zhi":[16,54,55,24,17,21],"palace":"震","palaceIdx":3,"element":"木","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":52,"name":"艮","full":"艮为山","pinyin":"Gèn","en":"Keeping Still","upper":"艮","lower":"艮","bits":"001001","unicode":"䷳","section":"下经","yangCount":2,"guaci":"艮其背，不获其身，行其庭，不见其人，无咎。","daxiang":"兼山，艮；君子以思不出其位。","summary":"重山笃实，当止则止、当行则行，动静不失其时，思不出其位。","lines":["艮其趾，无咎，利永贞。","艮其腓，不拯其随，其心不快。","艮其限，列其夤，厉薰心。","艮其身，无咎。","艮其辅，言有序，悔亡。","敦艮，吉。"],"cuo":58,"zong":51,"hu":40,"zhi":[22,18,23,56,53,15],"palace":"艮","palaceIdx":2,"element":"土","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":53,"name":"渐","full":"风山渐","pinyin":"Jiàn","en":"Development","upper":"巽","lower":"艮","bits":"001011","unicode":"䷴","section":"下经","yangCount":3,"guaci":"女归吉，利贞。","daxiang":"山上有木，渐；君子以居贤德善俗。","summary":"山木渐长，如鸿雁循序而进，不急不躁，居贤德以善民俗。","lines":["鸿渐于干，小子厉，有言，无咎。","鸿渐于磐，饮食衎衎，吉。","鸿渐于陆，夫征不复，妇孕不育，凶；利御寇。","鸿渐于木，或得其桷，无咎。","鸿渐于陵，妇三岁不孕，终莫之胜，吉。","鸿渐于阿，其羽可用为仪，吉。"],"cuo":54,"zong":54,"hu":64,"zhi":[37,57,20,33,52,39],"palace":"艮","palaceIdx":2,"element":"土","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":54,"name":"归妹","full":"雷泽归妹","pinyin":"Guī Mèi","en":"The Marrying Maiden","upper":"震","lower":"兑","bits":"110100","unicode":"䷵","section":"下经","yangCount":3,"guaci":"征凶，无攸利。","daxiang":"泽上有雷，归妹；君子以永终知敝。","summary":"悦以动而失位，轻进必凶，须明辨礼序、永终知敝。","lines":["归妹以娣，跛能履，征吉。","眇能视，利幽人之贞。","归妹以须，反归以娣。","归妹愆期，迟归有时。","帝乙归妹，其君之袂，不如其娣之袂良，月几望，吉。","女承筐无实，士刲羊无血，无攸利。"],"cuo":53,"zong":53,"hu":63,"zhi":[40,51,34,19,58,38],"palace":"兑","palaceIdx":7,"element":"金","rank":"归魂","rankIdx":7,"shi":3,"ying":6},{"num":55,"name":"丰","full":"雷火丰","pinyin":"Fēng","en":"Abundance","upper":"震","lower":"离","bits":"101100","unicode":"䷶","section":"下经","yangCount":3,"guaci":"亨，王假之，勿忧，宜日中。","daxiang":"雷电皆至，丰；君子以折狱致刑。","summary":"明以动，盛大丰盈，如日中天而当戒盈虚消长，明断致刑。","lines":["遇其配主，虽旬无咎，往有尚。","丰其蔀，日中见斗，往得疑疾，有孚发若，吉。","丰其沛，日中见沫，折其右肱，无咎。","丰其蔀，日中见斗，遇其夷主，吉。","来章，有庆誉，吉。","丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。"],"cuo":59,"zong":56,"hu":28,"zhi":[62,34,51,36,49,30],"palace":"坎","palaceIdx":1,"element":"水","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":56,"name":"旅","full":"火山旅","pinyin":"Lǚ","en":"The Wanderer","upper":"离","lower":"艮","bits":"001101","unicode":"䷷","section":"下经","yangCount":3,"guaci":"小亨，旅贞吉。","daxiang":"山上有火，旅；君子以明慎用刑，而不留狱。","summary":"山火行而不留，羁旅在外，宜柔顺谦明、守正处中，明慎而不久留。","lines":["旅琐琐，斯其所取灾。","旅即次，怀其资，得童仆贞。","旅焚其次，丧其童仆，贞厉。","旅于处，得其资斧，我心不快。","射雉，一矢亡，终以誉命。","鸟焚其巢，旅人先笑后号咷。丧牛于易，凶。"],"cuo":60,"zong":55,"hu":28,"zhi":[30,50,35,52,33,62],"palace":"离","palaceIdx":5,"element":"火","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":57,"name":"巽","full":"巽为风","pinyin":"Xùn","en":"The Gentle","upper":"巽","lower":"巽","bits":"011011","unicode":"䷸","section":"下经","yangCount":4,"guaci":"小亨，利有攸往，利见大人。","daxiang":"随风，巽；君子以申命行事。","summary":"重风顺入，无微不至，柔顺中正而有主见，申命行事。","lines":["进退，利武人之贞。","巽在床下，用史巫纷若，吉，无咎。","频巽，吝。","悔亡，田获三品。","贞吉悔亡，无不利。无初有终，先庚三日，后庚三日，吉。","巽在床下，丧其资斧，贞凶。"],"cuo":51,"zong":58,"hu":38,"zhi":[9,53,59,44,18,48],"palace":"巽","palaceIdx":4,"element":"木","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":58,"name":"兑","full":"兑为泽","pinyin":"Duì","en":"The Joyous","upper":"兑","lower":"兑","bits":"110110","unicode":"䷹","section":"下经","yangCount":4,"guaci":"亨，利贞。","daxiang":"丽泽，兑；君子以朋友讲习。","summary":"两泽相连，互相滋益，和悦以正，朋友讲习则乐而不流。","lines":["和兑，吉。","孚兑，吉，悔亡。","来兑，凶。","商兑未宁，介疾有喜。","孚于剥，有厉。","引兑。"],"cuo":52,"zong":57,"hu":37,"zhi":[47,17,43,60,54,10],"palace":"兑","palaceIdx":7,"element":"金","rank":"本宫","rankIdx":0,"shi":6,"ying":3},{"num":59,"name":"涣","full":"风水涣","pinyin":"Huàn","en":"Dispersion","upper":"巽","lower":"坎","bits":"010011","unicode":"䷺","section":"下经","yangCount":3,"guaci":"亨。王假有庙，利涉大川，利贞。","daxiang":"风行水上，涣；先王以享于帝立庙。","summary":"风行水上，涣散冰释，散其私蔽而聚其人心，立庙凝神以涉大川。","lines":["用拯马壮，吉。","涣奔其机，悔亡。","涣其躬，无悔。","涣其群，元吉。涣有丘，匪夷所思。","涣汗其大号，涣王居，无咎。","涣其血，去逖出，无咎。"],"cuo":55,"zong":60,"hu":27,"zhi":[61,20,57,6,4,29],"palace":"离","palaceIdx":5,"element":"火","rank":"五世","rankIdx":5,"shi":5,"ying":2},{"num":60,"name":"节","full":"水泽节","pinyin":"Jié","en":"Limitation","upper":"坎","lower":"兑","bits":"110010","unicode":"䷻","section":"下经","yangCount":3,"guaci":"亨。苦节不可贞。","daxiang":"泽上有水，节；君子以制数度，议德行。","summary":"泽水有度，节制得中则甘节致亨，过苛苦节则不可常守。","lines":["不出户庭，无咎。","不出门庭，凶。","不节若，则嗟若，无咎。","安节，亨。","甘节，吉；往有尚。","苦节，贞凶，悔亡。"],"cuo":56,"zong":59,"hu":27,"zhi":[29,3,5,58,19,61],"palace":"坎","palaceIdx":1,"element":"水","rank":"一世","rankIdx":1,"shi":1,"ying":4},{"num":61,"name":"中孚","full":"风泽中孚","pinyin":"Zhōng Fú","en":"Inner Truth","upper":"巽","lower":"兑","bits":"110011","unicode":"䷼","section":"下经","yangCount":4,"guaci":"豚鱼吉，利涉大川，利贞。","daxiang":"泽上有风，中孚；君子以议狱缓死。","summary":"外实中虚，至诚感应，信及豚鱼，以仁恕之心议狱缓死。","lines":["虞吉，有它不燕。","鸣鹤在阴，其子和之，我有好爵，吾与尔靡之。","得敌，或鼓或罢，或泣或歌。","月几望，马匹亡，无咎。","有孚挛如，无咎。","翰音登于天，贞凶。"],"cuo":62,"zong":61,"hu":27,"zhi":[59,42,9,10,41,60],"palace":"艮","palaceIdx":2,"element":"土","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":62,"name":"小过","full":"雷山小过","pinyin":"Xiǎo Guò","en":"Preponderance of the Small","upper":"震","lower":"艮","bits":"001100","unicode":"䷽","section":"下经","yangCount":2,"guaci":"亨，利贞，可小事，不可大事。飞鸟遗之音，不宜上，宜下，大吉。","daxiang":"山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。","summary":"小有过越，宜下不宜上，可小事不可大事，恭哀俭以守中。","lines":["飞鸟以凶。","过其祖，遇其妣；不及其君，遇其臣；无咎。","弗过防之，从或戕之，凶。","无咎，弗过遇之。往厉必戒，勿用永贞。","密云不雨，自我西郊，公弋取彼在穴。","弗过遇之，飞鸟离之，凶，是谓灾眚。"],"cuo":61,"zong":62,"hu":28,"zhi":[55,32,16,15,31,56],"palace":"兑","palaceIdx":7,"element":"金","rank":"游魂","rankIdx":6,"shi":4,"ying":1},{"num":63,"name":"既济","full":"水火既济","pinyin":"Jì Jì","en":"After Completion","upper":"坎","lower":"离","bits":"101010","unicode":"䷾","section":"下经","yangCount":3,"guaci":"亨小，利贞，初吉终乱。","daxiang":"水在火上，既济；君子以思患而豫防之。","summary":"六爻皆当位，功业已成，然初吉终乱，必思患而豫防之。","lines":["曳其轮，濡其尾，无咎。","妇丧其茀，勿逐，七日得。","高宗伐鬼方，三年克之，小人勿用。","繻有衣袽，终日戒。","东邻杀牛，不如西邻之禴祭，实受其福。","濡其首，厉。"],"cuo":64,"zong":64,"hu":64,"zhi":[39,5,3,49,36,37],"palace":"坎","palaceIdx":1,"element":"水","rank":"三世","rankIdx":3,"shi":3,"ying":6},{"num":64,"name":"未济","full":"火水未济","pinyin":"Wèi Jì","en":"Before Completion","upper":"离","lower":"坎","bits":"010101","unicode":"䷿","section":"下经","yangCount":3,"guaci":"亨，小狐汔济，濡其尾，无攸利。","daxiang":"火在水上，未济；君子以慎辨物居方。","summary":"六爻皆失位而相应，事犹未竟，生生不息，慎辨物居方以启新局。","lines":["濡其尾，吝。","曳其轮，贞吉。","未济，征凶，利涉大川。","贞吉，悔亡，震用伐鬼方，三年有赏于大国。","贞吉，无悔，君子之光，有孚，吉。","有孚于饮酒，无咎，濡其首，有孚失是。"],"cuo":63,"zong":63,"hu":63,"zhi":[38,35,50,4,6,40],"palace":"离","palaceIdx":5,"element":"火","rank":"三世","rankIdx":3,"shi":3,"ying":6}],"idioms":[{"id":"ziqiang","term":"自强不息","pinyin":"zì qiáng bù xī","gua":1,"cat":"修身","quote":"天行健，君子以自强不息。","source":"乾卦 · 大象传","highlight":"自强不息","note":"效法天体刚健运行不止，自觉努力向上、永不懈怠。"},{"id":"houde","term":"厚德载物","pinyin":"hòu dé zài wù","gua":2,"cat":"修身","quote":"地势坤，君子以厚德载物。","source":"坤卦 · 大象传","highlight":"厚德载物","note":"效法大地宽厚承载万物，以深厚德行包容万象。"},{"id":"qianlong","term":"潜龙勿用","pinyin":"qián lóng wù yòng","gua":1,"cat":"权变","quote":"初九：潜龙，勿用。","source":"乾卦 · 初九","highlight":"潜龙，勿用","note":"时机未熟之时宜深藏蓄势、潜心修养，切忌轻举妄动。"},{"id":"feilong","term":"飞龙在天","pinyin":"fēi lóng zài tiān","gua":1,"cat":"治世","quote":"九五：飞龙在天，利见大人。","source":"乾卦 · 九五","highlight":"飞龙在天","note":"德位兼备、大展宏图之盛境，利于得贤共济。"},{"id":"kanglong","term":"亢龙有悔","pinyin":"kàng lóng yǒu huǐ","gua":1,"cat":"哲理","quote":"上九：亢龙，有悔。","source":"乾卦 · 上九","highlight":"亢龙，有悔","note":"盛极必衰，居高不知进退存亡则必招致悔吝。"},{"id":"lvshuang","term":"履霜坚冰至","pinyin":"lǚ shuāng jiān bīng zhì","gua":2,"cat":"哲理","quote":"初六：履霜，坚冰至。","source":"坤卦 · 初六","highlight":"履霜，坚冰至","note":"脚踏薄霜便知严冬坚冰将至，喻见微知著、防微杜渐。"},{"id":"hanzhang","term":"含章可贞","pinyin":"hán zhāng kě zhēn","gua":2,"cat":"修身","quote":"六三：含章可贞。或从王事，无成有终。","source":"坤卦 · 六三","highlight":"含章可贞","note":"内蕴才华美德而不炫耀，守正待时，辅事不居功而有善终。"},{"id":"jinglun","term":"满腹经纶","pinyin":"mǎn fù jīng lún","gua":3,"cat":"治世","quote":"云雷，屯；君子以经纶。","source":"屯卦 · 大象传","highlight":"经纶","note":"原指整理丝缕，引申为筹划治理国家大事的才干与韬略。"},{"id":"busuzhike","term":"不速之客","pinyin":"bù sù zhī kè","gua":5,"cat":"权变","quote":"上六：入于穴，有不速之客三人来，敬之终吉。","source":"需卦 · 上六","highlight":"不速之客","note":"未经邀请而自行到来的客人；以敬意相待反而终获吉祥。"},{"id":"shichuyilv","term":"师出以律","pinyin":"shī chū yǐ lǜ","gua":7,"cat":"治世","quote":"初六：师出以律，否臧凶。","source":"师卦 · 初六","highlight":"师出以律","note":"出兵行事必以严明纪律为先，法度失范则纵胜亦凶。"},{"id":"miyunbuyu","term":"密云不雨","pinyin":"mì yún bù yǔ","gua":9,"cat":"哲理","quote":"小畜：亨。密云不雨，自我西郊。","source":"小畜 · 卦辞","highlight":"密云不雨","note":"乌云密布而雨尚未落，喻蓄势待发、条件犹差临门一脚。"},{"id":"fanmu","term":"夫妻反目","pinyin":"fū qī fǎn mù","gua":9,"cat":"权变","quote":"九三：舆说辐，夫妻反目。","source":"小畜 · 九三","highlight":"夫妻反目","note":"车辐脱落难以同行，喻关系失和、彼此背离。"},{"id":"lvhuwei","term":"履虎尾","pinyin":"lǚ hǔ wěi","gua":10,"cat":"权变","quote":"履虎尾，不咥人，亨。","source":"履卦 · 卦辞","highlight":"履虎尾","note":"踩踏虎尾般处境危殆，唯以敬慎和悦处之方能化险为夷。"},{"id":"pijitailai","term":"否极泰来","pinyin":"pǐ jí tài lái","gua":12,"cat":"哲理","quote":"上九：倾否，先否后喜。","source":"否卦 · 上九（泰否相综）","highlight":"先否后喜","note":"闭塞至极则转而通泰，体现《周易》物极必反、循环转化之理。"},{"id":"baosang","term":"系于苞桑","pinyin":"xì yú bāo sāng","gua":12,"cat":"治世","quote":"九五：休否，大人吉。其亡其亡，系于苞桑。","source":"否卦 · 九五","highlight":"系于苞桑","note":"常怀危亡忧患意识，事业便如系于深根茂盛的桑树般稳固。"},{"id":"eyangshan","term":"遏恶扬善","pinyin":"è è yáng shàn","gua":14,"cat":"治世","quote":"火在天上，大有；君子以遏恶扬善，顺天休命。","source":"大有 · 大象传","highlight":"遏恶扬善","note":"制止恶行、弘扬善举，以顺应天道美命。"},{"id":"qianqian","term":"谦谦君子","pinyin":"qiān qiān jūn zǐ","gua":15,"cat":"修身","quote":"初六：谦谦君子，用涉大川，吉。","source":"谦卦 · 初六","highlight":"谦谦君子","note":"极度谦逊而不自满的君子，凭此德行足以涉越大川、无往不利。"},{"id":"jieyushi","term":"介于石","pinyin":"jiè yú shí","gua":16,"cat":"修身","quote":"六二：介于石，不终日，贞吉。","source":"豫卦 · 六二","highlight":"介于石","note":"操守坚定如磐石，洞察先机而不沉溺逸乐，守正吉祥。"},{"id":"gaoshang","term":"不事王侯","pinyin":"bù shì wáng hóu","gua":18,"cat":"修身","quote":"上九：不事王侯，高尚其事。","source":"蛊卦 · 上九","highlight":"高尚其事","note":"不屈身奉事权贵，保持高洁志节与独立精神。"},{"id":"shuoguo","term":"硕果仅存","pinyin":"shuò guǒ jǐn cún","gua":23,"cat":"哲理","quote":"上九：硕果不食，君子得舆，小人剥庐。","source":"剥卦 · 上九","highlight":"硕果不食","note":"枝头留存的唯一大果未被食尽，蕴藏剥极必复的新生种子。"},{"id":"buyuanfu","term":"不远复","pinyin":"bù yuǎn fù","gua":24,"cat":"修身","quote":"初九：不远复，无祗悔，元吉。","source":"复卦 · 初九","highlight":"不远复","note":"稍有偏差即刻觉察并回归正道，不致酿成大悔，故为元吉。"},{"id":"wuwangzhizai","term":"无妄之灾","pinyin":"wú wàng zhī zāi","gua":25,"cat":"哲理","quote":"六三：无妄之灾，或系之牛，行人之得，邑人之灾。","source":"无妄 · 六三","highlight":"无妄之灾","note":"无端遭遇的意外横祸，喻世事难料，唯守正自持。"},{"id":"hushi","term":"虎视眈眈","pinyin":"hǔ shì dān dān","gua":27,"cat":"权变","quote":"六四：颠颐，吉，虎视眈眈，其欲逐逐，无咎。","source":"颐卦 · 六四","highlight":"虎视眈眈","note":"原指如猛虎般专注审视求贤以养民，后多喻贪婪盯视、伺机而动。"},{"id":"dulibuju","term":"独立不惧","pinyin":"dú lì bù jù","gua":28,"cat":"修身","quote":"泽灭木，大过；君子以独立不惧，遁世无闷。","source":"大过 · 大象传","highlight":"独立不惧","note":"处非常之世而独立特行无所畏惧，退隐避世亦无忧闷。"},{"id":"turuqilai","term":"突如其来","pinyin":"tū rú qí lái","gua":30,"cat":"哲理","quote":"九四：突如其来如，焚如，死如，弃如。","source":"离卦 · 九四","highlight":"突如其来","note":"骤然来临、势若烈火，警示刚躁冒进易遭焚毁。"},{"id":"chongchong","term":"憧憧往来","pinyin":"chōng chōng wǎng lái","gua":31,"cat":"哲理","quote":"九四：贞吉悔亡，憧憧往来，朋从尔思。","source":"咸卦 · 九四","highlight":"憧憧往来","note":"心意摇曳不定、私念往复，感通范围便局限于狭小圈子。"},{"id":"feilifulv","term":"非礼弗履","pinyin":"fēi lǐ fú lǚ","gua":34,"cat":"修身","quote":"雷在天上，大壮；君子以非礼弗履。","source":"大壮 · 大象传","highlight":"非礼弗履","note":"力量强盛之时更须自我约束，不合礼义之事绝不践行。"},{"id":"chengfenzhiyu","term":"惩忿窒欲","pinyin":"chéng fèn zhì yù","gua":41,"cat":"修身","quote":"山下有泽，损；君子以惩忿窒欲。","source":"损卦 · 大象传","highlight":"惩忿窒欲","note":"克制怒气、节制私欲，是修身减损过失的根本功夫。"},{"id":"jianshanzeqian","term":"见善则迁","pinyin":"jiàn shàn zé qiān","gua":42,"cat":"修身","quote":"风雷，益；君子以见善则迁，有过则改。","source":"益卦 · 大象传","highlight":"见善则迁，有过则改","note":"见到善行立即效法靠近，察觉过失立即改正，如风雷般迅速。"},{"id":"hubian","term":"大人虎变","pinyin":"dà rén hǔ biàn","gua":49,"cat":"治世","quote":"九五：大人虎变，未占有孚。","source":"革卦 · 九五","highlight":"大人虎变","note":"顺应天时彻底革新，文采蔚然如虎纹蜕变，未卜而先得天下信服。"},{"id":"feiyisuosi","term":"匪夷所思","pinyin":"fěi yí suǒ sī","gua":59,"cat":"哲理","quote":"六四：涣其群，元吉。涣有丘，匪夷所思。","source":"涣卦 · 六四","highlight":"匪夷所思","note":"解散小圈子而成就如山丘般的大团结，格局远非常人所能思及。"},{"id":"sihuanyufang","term":"思患豫防","pinyin":"sī huàn yù fáng","gua":63,"cat":"治世","quote":"水在火上，既济；君子以思患而豫防之。","source":"既济 · 大象传","highlight":"思患而豫防之","note":"功成既济之时不可懈怠，须预想潜在隐患并提前防备。"}]};
+
+const ELEMENT_COLORS = {
+  "金": "#d4a853",
+  "木": "#5b9a72",
+  "水": "#4f86b5",
+  "火": "#c85a48",
+  "土": "#b88b58"
+};
+
+const FUXI_ORDER = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
+
+// Indexed lookups
+const HEX_BY_NUM = {};
+const HEX_BY_BITS = {};
+DATA.hexagrams.forEach(h => {
+  HEX_BY_NUM[h.num] = h;
+  HEX_BY_BITS[h.bits] = h;
+});
+
+// App State
+const state = {
+  selected: 1,
+  view: "atlas",           // atlas | graph | idioms | builder
+  layout: "shaoyong",      // shaoyong | matrix | palace | sequence
+  drawerOpen: true,
+  filterOpen: false,
+  compareOpen: false,
+  compareLeft: 1,
+  compareRight: 2,
+  showEn: false,
+  showCuo: true,
+  showZong: true,
+  showHu: true,
+  showGraphZhi: true,
+  graphZoom: 1,
+  playing: false,
+  playTimer: null,
+  tourIdx: -1,
+  filters: {
+    section: null,
+    element: null,
+    upper: null,
+    lower: null,
+    yang: null,
+    palace: null
+  },
+  idiomCat: "全部",
+  idiomQuery: "",
+  // Builder lines bottom-to-top: 7=少阳, 8=少阴, 9=老阳(变), 6=老阴(变)
+  builderLines: [7, 7, 7, 7, 7, 7]
+};
+
+const TOUR_STOPS = [
+  { num: 1,  msg: "导览 1/6 · 乾为天：上经之首，纯阳刚健，自强不息" },
+  { num: 2,  msg: "导览 2/6 · 坤为地：纯阴顺承，厚德载物，与乾相错" },
+  { num: 11, msg: "导览 3/6 · 地天泰：天地交泰，小往大来" },
+  { num: 12, msg: "导览 4/6 · 天地否：泰否相综，盛衰循环，否极泰来" },
+  { num: 29, msg: "导览 5/6 · 坎为水：上经终局水火之一，重险唯诚" },
+  { num: 63, msg: "导览 6/6 · 水火既济：六爻皆当位，初吉终乱，思患豫防" }
+];
+
+// Utility: Render crisp SVG hexagram glyph (bits bottom-to-top)
+function hexSvg(bits, opts = {}) {
+  const w = opts.width || 38;
+  const h = opts.height || 46;
+  const color = opts.color || "#d4a853";
+  const diffBits = opts.diffBits || null;
+  const changingIdx = opts.changingIdx || []; // 0..5 bottom-to-top
+  const strokeH = Math.max(2.4, h / 11);
+  const gap = (h - 6 * strokeH) / 5;
+  const yinGap = w * 0.18;
+  const half = (w - yinGap) / 2;
+  let rects = "";
+  for (let row = 0; row < 6; row++) {
+    const bitIdx = 5 - row; // top line is index 5
+    const y = row * (strokeH + gap);
+    const isYang = bits[bitIdx] === "1";
+    const isChanged = changingIdx.includes(bitIdx) || (diffBits && diffBits[bitIdx] !== bits[bitIdx]);
+    const fill = isChanged ? "#c24136" : color;
+    if (isYang) {
+      rects += `<rect x="0" y="${y.toFixed(1)}" width="${w}" height="${strokeH.toFixed(1)}" rx="1" fill="${fill}"/>`;
+    } else {
+      rects += `<rect x="0" y="${y.toFixed(1)}" width="${half.toFixed(1)}" height="${strokeH.toFixed(1)}" rx="1" fill="${fill}"/>`;
+      rects += `<rect x="${(half + yinGap).toFixed(1)}" y="${y.toFixed(1)}" width="${half.toFixed(1)}" height="${strokeH.toFixed(1)}" rx="1" fill="${fill}"/>`;
+    }
+  }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${rects}</svg>`;
+}
+
+
+function svgHexGroup(bits, x, y, w, h, color) {
+  const strokeH = Math.max(1.3, h / 11);
+  const gap = (h - 6 * strokeH) / 5;
+  const yinGap = w * 0.2;
+  const half = (w - yinGap) / 2;
+  let out = `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">`;
+  for (let row = 0; row < 6; row++) {
+    const bitIdx = 5 - row;
+    const ry = row * (strokeH + gap);
+    if (bits[bitIdx] === "1") {
+      out += `<rect x="0" y="${ry.toFixed(1)}" width="${w}" height="${strokeH.toFixed(1)}" rx="0.6" fill="${color}"/>`;
+    } else {
+      out += `<rect x="0" y="${ry.toFixed(1)}" width="${half.toFixed(1)}" height="${strokeH.toFixed(1)}" rx="0.6" fill="${color}"/>`;
+      out += `<rect x="${(half + yinGap).toFixed(1)}" y="${ry.toFixed(1)}" width="${half.toFixed(1)}" height="${strokeH.toFixed(1)}" rx="0.6" fill="${color}"/>`;
+    }
+  }
+  return out + "</g>";
+}
+
+function lineLabel(idx, bit) {
+  const yang = bit === "1";
+  const numWord = yang ? "九" : "六";
+  if (idx === 0) return "初" + numWord;
+  if (idx === 5) return "上" + numWord;
+  const posWords = ["", "二", "三", "四", "五"];
+  return numWord + posWords[idx];
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function matchesFilters(h) {
+  const f = state.filters;
+  if (f.section && h.section !== f.section) return false;
+  if (f.element && h.element !== f.element) return false;
+  if (f.upper && h.upper !== f.upper) return false;
+  if (f.lower && h.lower !== f.lower) return false;
+  if (f.yang !== null && h.yangCount !== f.yang) return false;
+  if (f.palace && h.palace !== f.palace) return false;
+  return true;
+}
+
+function activeFilterCount() {
+  const f = state.filters;
+  return [f.section, f.element, f.upper, f.lower, f.yang, f.palace].filter(v => v !== null).length;
+}
+
+function highlightIdioms(text, guaNum) {
+  let out = text;
+  const linked = DATA.idioms.filter(i => i.gua === guaNum);
+  linked.forEach(i => {
+    if (i.highlight && out.includes(i.highlight)) {
+      out = out.replace(i.highlight, `<span class="hl-seal">${i.highlight}</span>`);
+    }
+  });
+  return out;
+}
+
+// Selection helper
+function selectHex(num, opts = {}) {
+  state.selected = Math.max(1, Math.min(64, num));
+  if (opts.openDrawer) state.drawerOpen = true;
+  if (opts.view) setView(opts.view);
+  renderAll();
+}
+
+function setView(viewName) {
+  state.view = viewName;
+  document.querySelectorAll(".rail-btn[data-view]").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === viewName);
+  });
+  document.querySelectorAll(".view").forEach(v => {
+    v.classList.toggle("active", v.id === "view-" + viewName);
+  });
+  if (state.compareOpen) {
+    state.compareOpen = false;
+    document.getElementById("compare-overlay").classList.remove("open");
+    document.getElementById("btn-compare").classList.remove("active");
+  }
+  renderActiveView();
+}
+
+// =========================================================================
+// RENDER: HEADER, HUD, SCRUBBER, FILTER DRAWER
+// =========================================================================
+function renderHeaderAndHud() {
+  const h = HEX_BY_NUM[state.selected];
+  const elColor = ELEMENT_COLORS[h.element];
+  document.getElementById("header-el-dot").style.background = elColor;
+  document.getElementById("header-palace-text").textContent = `[${h.element}] ${h.palace}宫·${h.rank}`;
+
+  document.getElementById("hud-glyph").innerHTML = hexSvg(h.bits, { width: 24, height: 30, color: "#d4a853" });
+  document.getElementById("hud-title").textContent = `第${String(h.num).padStart(2, "0")}卦 · ${h.name}`;
+  document.getElementById("hud-sub").textContent = `${h.upper}上${h.lower}下 · ${h.full}` + (state.showEn ? ` · ${h.en}` : "");
+
+  // Digest card (shown when drawer closed on atlas view)
+  const digest = document.getElementById("digest-card");
+  if (!state.drawerOpen && state.view === "atlas") {
+    digest.classList.remove("hidden");
+    document.getElementById("digest-num").textContent = `第${String(h.num).padStart(2, "0")}卦 · ${h.full}`;
+    document.getElementById("digest-quote").innerHTML = highlightIdioms(h.guaci, h.num);
+    document.getElementById("digest-daxiang").textContent = "象曰：" + h.daxiang;
+  } else {
+    digest.classList.add("hidden");
+  }
+
+  // Filter badge
+  const cnt = activeFilterCount();
+  document.getElementById("filter-count-badge").textContent = cnt ? `(${cnt})` : "";
+  document.getElementById("btn-filter-toggle").classList.toggle("active", state.filterOpen || cnt > 0);
+}
+
+function renderScrubber() {
+  const h = HEX_BY_NUM[state.selected];
+  document.getElementById("scrubber-slider").value = h.num;
+  document.getElementById("scrubber-readout").textContent = `${String(h.num).padStart(2, "0")} · ${h.full}`;
+
+  // Tabs
+  const tabsEl = document.getElementById("scrubber-tabs");
+  const items = [
+    { key: "all", label: "全部 64" },
+    { key: "上经", label: "上经 1–30" },
+    { key: "下经", label: "下经 31–64" },
+    ...DATA.palaceOrder.map(p => ({ key: "p:" + p, label: p + "宫" }))
+  ];
+  tabsEl.innerHTML = items.map(it => {
+    const isActive =
+      (it.key === "all" && !state.filters.section && !state.filters.palace) ||
+      (it.key === state.filters.section) ||
+      (it.key === "p:" + state.filters.palace);
+    return `<button class="scrubber-tab ${isActive ? "active" : ""}" data-scrub="${it.key}" type="button">${it.label}</button>`;
+  }).join("");
+
+  // Sparkline
+  const sparkEl = document.getElementById("sparkline-row");
+  sparkEl.innerHTML = DATA.hexagrams.map(item => {
+    const pct = Math.max(16, Math.round((item.yangCount / 6) * 100));
+    const isAct = item.num === state.selected;
+    const isDim = !matchesFilters(item);
+    return `<div class="spark-bar ${isAct ? "active" : ""} ${isDim ? "dim" : ""}" data-gua="${item.num}" style="height:${pct}%" title="第${item.num}卦 ${item.full}（${item.yangCount}阳）"></div>`;
+  }).join("");
+}
+
+function renderFilterChips() {
+  const makeChips = (containerId, options, currentVal, filterKey) => {
+    const el = document.getElementById(containerId);
+    el.innerHTML = options.map(opt => {
+      const val = typeof opt === "object" ? opt.val : opt;
+      const label = typeof opt === "object" ? opt.label : opt;
+      const act = currentVal === val;
+      return `<button class="chip ${act ? "active" : ""}" data-fkey="${filterKey}" data-fval="${val}" type="button">${label}</button>`;
+    }).join("");
+  };
+  makeChips("filter-section", ["上经", "下经"], state.filters.section, "section");
+  makeChips("filter-element", ["金", "木", "水", "火", "土"].map(e => ({ val: e, label: `${e}` })), state.filters.element, "element");
+  makeChips("filter-upper", FUXI_ORDER.map(t => ({ val: t, label: `${t}(${DATA.trigrams[t].nature})` })), state.filters.upper, "upper");
+  makeChips("filter-lower", FUXI_ORDER.map(t => ({ val: t, label: `${t}(${DATA.trigrams[t].nature})` })), state.filters.lower, "lower");
+  makeChips("filter-yang", [0,1,2,3,4,5,6].map(n => ({ val: String(n), label: `${n}阳` })), state.filters.yang !== null ? String(state.filters.yang) : null, "yang");
+}
+
+// =========================================================================
+// RENDER: ATLAS LAYOUTS (SHAO YONG / MATRIX / PALACE / SEQUENCE)
+// =========================================================================
+function getShaoYongRingOrder() {
+  // Shao Yong Xiantian circular order (clockwise from top-left 乾 -> ... -> 复 at bottom-left,
+  // and from top-right 姤 -> ... -> 坤 at bottom-right).
+  // Binary value of bits[0..5] where bottom=bit0, top=bit5? In Fu Xi binary, top-down or bottom-up:
+  // Specifically, 6-bit integer from 63 (乾 111111) down to 32 (复 100000) goes counter-clockwise from 12 o'clock to 6 o'clock (left semicircle: 乾 at top-left, 复 at bottom-left);
+  // 31 (姤 011111) down to 0 (坤 000000) goes clockwise from 12 o'clock to 6 o'clock (right semicircle: 姤 at top-right, 坤 at bottom-right).
+  // Note: our `bits` is bottom-to-top [y1..y6]. Let's reverse to top-to-bottom [y6..y1] so 乾=111111(63), 夬=011111? Wait:
+  // 复 is 坤上震下: lower=100(震), upper=000(坤) -> bottom-to-top `100000` (int 32!).
+  // 姤 is 乾上巽下: lower=011(巽), upper=111(乾) -> bottom-to-top `011111` (int 31!).
+  // 乾 is `111111` (int 63!), 坤 is `000000` (int 0!).
+  // Exact Shao Yong binary match!
+  const left = [];  // 63 (乾) down to 32 (复)
+  for (let v = 63; v >= 32; v--) {
+    const b = v.toString(2).padStart(6, "0");
+    left.push(HEX_BY_BITS[b]);
+  }
+  const right = []; // 31 (姤) down to 0 (坤)
+  for (let v = 31; v >= 0; v--) {
+    const b = v.toString(2).padStart(6, "0");
+    right.push(HEX_BY_BITS[b]);
+  }
+  return { left, right };
+}
+
+function renderShaoYong(container) {
+  const sel = HEX_BY_NUM[state.selected];
+  const { left, right } = getShaoYongRingOrder();
+  const cx = 420, cy = 420, rOuter = 365, rInner = 290;
+
+  // Position every hexagram on the outer circle
+  const posByNum = {};
+  const ringNodes = [];
+
+  // Left half: 32 items from top-left (-92.8deg) counter-clockwise to bottom-left (-267.2deg)
+  left.forEach((h, idx) => {
+    const angleDeg = -90 - (idx + 0.5) * (180 / 32);
+    const rad = angleDeg * Math.PI / 180;
+    const x = cx + Math.cos(rad) * 332;
+    const y = cy + Math.sin(rad) * 332;
+    posByNum[h.num] = { x, y, rad, angleDeg };
+    ringNodes.push({ h, x, y, angleDeg });
+  });
+
+  // Right half: 32 items from top-right (-87.2deg) clockwise to bottom-right (+87.2deg)
+  right.forEach((h, idx) => {
+    const angleDeg = -90 + (idx + 0.5) * (180 / 32);
+    const rad = angleDeg * Math.PI / 180;
+    const x = cx + Math.cos(rad) * 332;
+    const y = cy + Math.sin(rad) * 332;
+    posByNum[h.num] = { x, y, rad, angleDeg };
+    ringNodes.push({ h, x, y, angleDeg });
+  });
+
+  // Relationship chords on the circle
+  let chords = "";
+  const drawChord = (fromNum, toNum, color, dash) => {
+    if (fromNum === toNum) return;
+    const p1 = posByNum[fromNum];
+    const p2 = posByNum[toNum];
+    if (!p1 || !p2) return;
+    const x1 = cx + Math.cos(p1.rad) * rInner;
+    const y1 = cy + Math.sin(p1.rad) * rInner;
+    const x2 = cx + Math.cos(p2.rad) * rInner;
+    const y2 = cy + Math.sin(p2.rad) * rInner;
+    chords += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx} ${cy} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="2" stroke-opacity="0.78" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+  };
+  if (state.showCuo) drawChord(sel.num, sel.cuo, "#d4a853", "6 4");
+  if (state.showZong) drawChord(sel.num, sel.zong, "#4fa39b", "");
+  if (state.showHu) drawChord(sel.num, sel.hu, "#9d7bc2", "3 3");
+
+  // Compass rings & labels
+  const compass = `
+    <circle cx="${cx}" cy="${cy}" r="${rOuter + 22}" fill="none" stroke="rgba(212,168,83,0.12)" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="rgba(18,19,24,0.65)" stroke="rgba(212,168,83,0.22)" stroke-width="1"/>
+    <text x="${cx}" y="22" text-anchor="middle" fill="#847f76" font-size="11" font-family="var(--font-serif)">乾南 · 纯阳</text>
+    <text x="${cx}" y="828" text-anchor="middle" fill="#847f76" font-size="11" font-family="var(--font-serif)">坤北 · 纯阴</text>
+    <text x="16" y="${cy}" text-anchor="middle" fill="#847f76" font-size="11" font-family="var(--font-serif)" transform="rotate(-90 16 ${cy})">离东 · 阳升</text>
+    <text x="824" y="${cy}" text-anchor="middle" fill="#847f76" font-size="11" font-family="var(--font-serif)" transform="rotate(90 824 ${cy})">坎西 · 阴降</text>
+  `;
+
+  // Outer ring hexagram nodes
+  const ringSvg = ringNodes.map(({ h, x, y, angleDeg }) => {
+    const isSel = h.num === sel.num;
+    const isCuo = state.showCuo && h.num === sel.cuo && h.num !== sel.num;
+    const isZong = state.showZong && h.num === sel.zong && h.num !== sel.num;
+    const isHu = state.showHu && h.num === sel.hu && h.num !== sel.num;
+    const dim = !matchesFilters(h);
+    const fill = isSel ? "rgba(212,168,83,0.28)" : isCuo ? "rgba(212,168,83,0.14)" : isZong ? "rgba(79,163,155,0.18)" : isHu ? "rgba(157,123,194,0.18)" : "rgba(255,255,255,0.025)";
+    const stroke = isSel ? "#d4a853" : isCuo ? "#d4a853" : isZong ? "#4fa39b" : isHu ? "#9d7bc2" : "rgba(212,168,83,0.16)";
+    const rot = angleDeg + 90;
+    const textColor = isSel ? "#f6e7c1" : "#d8d1c4";
+    return `
+      <g class="sy-node" data-gua="${h.num}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})" style="cursor:pointer;opacity:${dim ? 0.18 : 1}">
+        <rect x="-15" y="-26" width="30" height="52" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 1.8 : 0.9}"/>
+        <text x="0" y="-11" text-anchor="middle" font-size="11.5" font-family="var(--font-serif)" fill="${textColor}">${h.name}</text>
+        ${svgHexGroup(h.bits, -9, -5, 18, 16, isSel ? "#d4a853" : ELEMENT_COLORS[h.element])}
+        <text x="0" y="21" text-anchor="middle" font-size="8" fill="#847f76">${h.num}</text>
+        <title>第${h.num}卦 ${h.full}（${h.palace}宫·${h.element}）</title>
+      </g>
+    `;
+  }).join("");
+
+  // Inner 8x8 Shao Yong Square (rows = lower trigram 乾..坤 bottom-to-top? Traditional 方图: top-left 坤 -> bottom-right 乾, or 乾..坤. Let's render 8x8 ordered by FUXI_ORDER: cols = upper 乾..坤, rows = lower 乾..坤)
+  const sqSize = 368;
+  const sqX = cx - sqSize / 2;
+  const sqY = cy - sqSize / 2;
+  const cell = sqSize / 8;
+  let sqSvg = `<rect x="${sqX - 4}" y="${sqY - 4}" width="${sqSize + 8}" height="${sqSize + 8}" rx="8" fill="rgba(16,17,21,0.88)" stroke="rgba(212,168,83,0.28)" stroke-width="1"/>`;
+  FUXI_ORDER.forEach((lowT, r) => {
+    FUXI_ORDER.forEach((upT, c) => {
+      const bits = DATA.trigrams[lowT].bits + DATA.trigrams[upT].bits;
+      const h = HEX_BY_BITS[bits];
+      const x = sqX + c * cell;
+      const y = sqY + r * cell;
+      const isSel = h.num === sel.num;
+      const isCuo = state.showCuo && h.num === sel.cuo && h.num !== sel.num;
+      const isZong = state.showZong && h.num === sel.zong && h.num !== sel.num;
+      const isHu = state.showHu && h.num === sel.hu && h.num !== sel.num;
+      const dim = !matchesFilters(h);
+      const bg = isSel ? "rgba(212,168,83,0.28)" : isCuo ? "rgba(212,168,83,0.12)" : isZong ? "rgba(79,163,155,0.16)" : isHu ? "rgba(157,123,194,0.16)" : "rgba(255,255,255,0.02)";
+      const bd = isSel ? "#d4a853" : isCuo ? "#d4a853" : isZong ? "#4fa39b" : isHu ? "#9d7bc2" : "rgba(255,255,255,0.06)";
+      sqSvg += `
+        <g class="sy-node" data-gua="${h.num}" style="cursor:pointer;opacity:${dim ? 0.16 : 1}">
+          <rect x="${(x + 1.5).toFixed(1)}" y="${(y + 1.5).toFixed(1)}" width="${(cell - 3).toFixed(1)}" height="${(cell - 3).toFixed(1)}" rx="4" fill="${bg}" stroke="${bd}" stroke-width="${isSel ? 1.6 : 0.8}"/>
+          ${svgHexGroup(h.bits, x + cell/2 - 9, y + 6, 18, 15, isSel ? "#d4a853" : ELEMENT_COLORS[h.element])}
+          <text x="${(x + cell/2).toFixed(1)}" y="${(y + 35).toFixed(1)}" text-anchor="middle" font-size="11" font-family="var(--font-serif)" fill="${isSel ? "#fff" : "#d8d1c4"}">${h.name}</text>
+          <title>第${h.num}卦 ${h.full}</title>
+        </g>
+      `;
+    });
+  });
+
+  container.innerHTML = `
+    <svg viewBox="0 0 840 840" style="width:min(680px, 100%, 68vh);height:auto;max-height:68vh;overflow:visible;">
+      ${compass}
+      ${chords}
+      ${ringSvg}
+      ${sqSvg}
+    </svg>
+  `;
+}
+
+function renderMatrix(container) {
+  const sel = HEX_BY_NUM[state.selected];
+  let html = `<div class="matrix-container"><div class="matrix-grid">`;
+  html += `<div class="matrix-head" style="font-size:10px;color:var(--text-muted);">下\\上</div>`;
+  FUXI_ORDER.forEach(t => {
+    html += `<div class="matrix-head">${DATA.trigrams[t].symbol} ${t}<span style="font-size:10px;color:var(--text-muted);display:block;">${DATA.trigrams[t].nature}</span></div>`;
+  });
+  FUXI_ORDER.forEach(lowT => {
+    html += `<div class="matrix-head" style="display:flex;flex-direction:column;justify-content:center;">${DATA.trigrams[lowT].symbol} ${lowT}<span style="font-size:10px;color:var(--text-muted);">${DATA.trigrams[lowT].nature}</span></div>`;
+    FUXI_ORDER.forEach(upT => {
+      const h = HEX_BY_BITS[DATA.trigrams[lowT].bits + DATA.trigrams[upT].bits];
+      const cls = ["matrix-cell"];
+      if (h.num === sel.num) cls.push("active");
+      else if (state.showCuo && h.num === sel.cuo) cls.push("rel-cuo");
+      else if (state.showZong && h.num === sel.zong) cls.push("rel-zong");
+      else if (state.showHu && h.num === sel.hu) cls.push("rel-hu");
+      if (!matchesFilters(h)) cls.push("dim");
+      html += `
+        <div class="${cls.join(" ")}" data-gua="${h.num}" title="第${h.num}卦 ${h.full}">
+          ${hexSvg(h.bits, { width: 28, height: 26, color: h.num === sel.num ? "#d4a853" : ELEMENT_COLORS[h.element] })}
+          <div class="cell-name">${h.name}</div>
+          <div class="cell-num">${h.num}</div>
+        </div>
+      `;
+    });
+  });
+  html += `</div></div>`;
+  container.innerHTML = html;
+}
+
+function renderPalaces(container) {
+  const sel = HEX_BY_NUM[state.selected];
+  let html = `<div class="palace-grid">`;
+  DATA.palaceOrder.forEach(p => {
+    const el = DATA.trigrams[p].element;
+    const colHexes = DATA.hexagrams.filter(h => h.palace === p).sort((a, b) => a.rankIdx - b.rankIdx);
+    html += `<div class="palace-col">`;
+    html += `<div class="palace-col-head" style="border-color:${ELEMENT_COLORS[el]}55;color:${ELEMENT_COLORS[el]};">${p}宫 · ${el}</div>`;
+    colHexes.forEach(h => {
+      const cls = ["matrix-cell"];
+      if (h.num === sel.num) cls.push("active");
+      else if (state.showCuo && h.num === sel.cuo) cls.push("rel-cuo");
+      else if (state.showZong && h.num === sel.zong) cls.push("rel-zong");
+      else if (state.showHu && h.num === sel.hu) cls.push("rel-hu");
+      if (!matchesFilters(h)) cls.push("dim");
+      html += `
+        <div class="${cls.join(" ")}" data-gua="${h.num}" title="第${h.num}卦 ${h.full}（${h.rank}）">
+          <div style="font-size:9.5px;color:var(--text-muted);">${h.rank}</div>
+          ${hexSvg(h.bits, { width: 30, height: 24, color: h.num === sel.num ? "#d4a853" : ELEMENT_COLORS[el] })}
+          <div class="cell-name">${h.name}</div>
+          <div class="cell-num">世${h.shi}·应${h.ying}</div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function renderSequence(container) {
+  const sel = HEX_BY_NUM[state.selected];
+  const renderPart = (title, start, end) => {
+    let cards = "";
+    for (let i = start; i <= end; i += 2) {
+      const a = HEX_BY_NUM[i];
+      const b = HEX_BY_NUM[i + 1];
+      const rel = a.zong === b.num ? "综" : "错";
+      const makeHalf = h => {
+        const cls = ["matrix-cell"];
+        if (h.num === sel.num) cls.push("active");
+        if (!matchesFilters(h)) cls.push("dim");
+        return `
+          <div class="${cls.join(" ")}" data-gua="${h.num}" style="padding:6px 4px;">
+            ${hexSvg(h.bits, { width: 26, height: 24, color: h.num === sel.num ? "#d4a853" : ELEMENT_COLORS[h.element] })}
+            <div class="cell-name">${h.name}</div>
+            <div class="cell-num">${String(h.num).padStart(2, "0")}</div>
+          </div>
+        `;
+      };
+      cards += `<div class="pair-card">${makeHalf(a)}<span class="pair-badge">${rel}</span>${makeHalf(b)}</div>`;
+    }
+    return `<div><div class="seq-section-title">${title}</div><div class="pair-grid">${cards}</div></div>`;
+  };
+  container.innerHTML = `<div class="seq-wrap">${renderPart("上经（第01–30卦 · 十五对）", 1, 30)}${renderPart("下经（第31–64卦 · 十七对）", 31, 64)}</div>`;
+}
+
+function renderAtlasCanvas() {
+  const wrap = document.getElementById("atlas-canvas-wrap");
+  if (state.layout === "shaoyong") renderShaoYong(wrap);
+  else if (state.layout === "matrix") renderMatrix(wrap);
+  else if (state.layout === "palace") renderPalaces(wrap);
+  else renderSequence(wrap);
+}
+
+// =========================================================================
+// RENDER: RIGHT DETAIL DRAWER
+// =========================================================================
+function renderDetailDrawer() {
+  const drawer = document.getElementById("detail-drawer");
+  drawer.classList.toggle("collapsed", !state.drawerOpen);
+
+  const h = HEX_BY_NUM[state.selected];
+  const elColor = ELEMENT_COLORS[h.element];
+  const cuoH = HEX_BY_NUM[h.cuo];
+  const zongH = HEX_BY_NUM[h.zong];
+  const huH = HEX_BY_NUM[h.hu];
+  const linkedIdioms = DATA.idioms.filter(i => i.gua === h.num);
+
+  const yaoHtml = h.lines.map((lineText, idx) => {
+    const bit = h.bits[idx];
+    const lbl = lineLabel(idx, bit);
+    const zhiH = HEX_BY_NUM[h.zhi[idx]];
+    const isShi = h.shi === idx + 1;
+    const isYing = h.ying === idx + 1;
+    const barSvg = bit === "1"
+      ? `<svg class="yao-bar-mini" viewBox="0 0 34 5"><rect width="34" height="5" rx="1" fill="#d4a853"/></svg>`
+      : `<svg class="yao-bar-mini" viewBox="0 0 34 5"><rect width="14" height="5" rx="1" fill="#847f76"/><rect x="20" width="14" height="5" rx="1" fill="#847f76"/></svg>`;
+    return `
+      <div class="yao-item">
+        <div class="yao-left">
+          <span class="yao-pos">${lbl}</span>
+          ${barSvg}
+          ${isShi ? `<span class="pill pill-seal" style="font-size:9px;padding:0 4px;">世</span>` : ""}
+          ${isYing ? `<span class="pill" style="font-size:9px;padding:0 4px;">应</span>` : ""}
+        </div>
+        <div class="yao-content">
+          <div class="yao-text">${highlightIdioms(lineText, h.num)}</div>
+          <div class="yao-footer">
+            <span style="font-size:10.5px;color:var(--text-muted);">${idx < 3 ? "内卦（下）" : "外卦（上）"}</span>
+            <button class="zhi-link" data-jump-gua="${zhiH.num}" type="button">变此爻 → ${zhiH.full} ▸</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const idiomsHtml = linkedIdioms.length ? `
+    <div>
+      <div style="font-size:11px;color:var(--gold);margin-bottom:6px;letter-spacing:0.06em;">关联典语（${linkedIdioms.length}）</div>
+      <div class="chip-grid">
+        ${linkedIdioms.map(i => `<button class="chip" data-open-idiom="${i.id}" type="button">「${i.term}」</button>`).join("")}
+      </div>
+    </div>
+  ` : "";
+
+  document.getElementById("drawer-body").innerHTML = `
+    <div class="entry-header">
+      <div class="entry-glyph-box">${hexSvg(h.bits, { width: 42, height: 54, color: "#d4a853" })}</div>
+      <div style="min-width:0;flex:1;">
+        <div class="entry-meta-pills">
+          <span class="pill pill-gold">${h.section} · 第${String(h.num).padStart(2, "0")}卦</span>
+          <span class="pill" style="border-color:${elColor}55;color:${elColor};">
+            <span class="el-dot" style="background:${elColor};"></span>${h.palace}宫·${h.rank}
+          </span>
+        </div>
+        <div class="entry-title">${h.name} <span style="font-size:15px;font-weight:500;color:var(--text-secondary);">· ${h.full}</span></div>
+        <div class="entry-sub">${h.pinyin}${state.showEn ? ` · ${h.en}` : ""}</div>
+        <div class="entry-trigrams">上${h.upper}（${DATA.trigrams[h.upper].nature}）· 下${h.lower}（${DATA.trigrams[h.lower].nature}）· ${h.yangCount}阳${6 - h.yangCount}阴</div>
+      </div>
+    </div>
+
+    <div class="crosslink-grid">
+      <button class="crosslink-btn" data-jump-gua="${cuoH.num}" type="button">
+        <span class="crosslink-kind">错卦（全反）</span>
+        <span class="crosslink-val" style="display:inline-flex;align-items:center;gap:6px;">${hexSvg(cuoH.bits,{width:16,height:16,color:"#d4a853"})} ${cuoH.name}</span>
+      </button>
+      <button class="crosslink-btn" data-jump-gua="${zongH.num}" type="button">
+        <span class="crosslink-kind">综卦（颠倒）</span>
+        <span class="crosslink-val" style="display:inline-flex;align-items:center;gap:6px;">${hexSvg(zongH.bits,{width:16,height:16,color:"#4fa39b"})} ${zongH.name}${zongH.num === h.num ? "(自)" : ""}</span>
+      </button>
+      <button class="crosslink-btn" data-jump-gua="${huH.num}" type="button">
+        <span class="crosslink-kind">互卦（中爻）</span>
+        <span class="crosslink-val" style="display:inline-flex;align-items:center;gap:6px;">${hexSvg(huH.bits,{width:16,height:16,color:"#9d7bc2"})} ${huH.name}</span>
+      </button>
+    </div>
+
+    <div class="epistemic-box">
+      <button class="epistemic-toggle" id="btn-epistemic" type="button">
+        <span>文献分层：通行本《周易》本经 · 《十翼》大象</span>
+        <span>所据 ▸</span>
+      </button>
+      <div class="epistemic-detail" id="epistemic-detail">
+        卦辞与六爻辞属《周易》本经原文；「象曰」属《十翼·大象传》；八宫五行与世应依西汉京房易学推演；简注要义为现代提要，供速览参考。
+      </div>
+    </div>
+
+    <div class="quote-card">
+      <div class="quote-card-label"><span>卦辞</span><span>本经</span></div>
+      <div class="quote-text">${highlightIdioms(h.guaci, h.num)}</div>
+    </div>
+
+    <div class="quote-card" style="border-left-color:var(--teal);">
+      <div class="quote-card-label" style="color:var(--teal);"><span>大象传</span><span>十翼</span></div>
+      <div class="quote-text">${highlightIdioms(h.daxiang, h.num)}</div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-secondary);background:rgba(255,255,255,0.02);padding:9px 11px;border-radius:6px;border:1px solid var(--border-subtle);">
+      <span style="color:var(--gold);margin-right:6px;">要义</span>${h.summary}
+    </div>
+
+    <div>
+      <div style="font-size:11.5px;color:var(--gold);margin-bottom:7px;display:flex;justify-content:space-between;">
+        <span>六爻详列（自初至上）</span>
+        <span style="color:var(--text-muted);font-size:10.5px;">点击右侧查看单爻之卦</span>
+      </div>
+      <div class="yao-list">${yaoHtml}</div>
+    </div>
+
+    ${idiomsHtml}
+  `;
+}
+
+// =========================================================================
+// RENDER: RELATIONSHIP GRAPH VIEW
+// =========================================================================
+function renderGraphView() {
+  const svg = document.getElementById("graph-svg");
+  const h = HEX_BY_NUM[state.selected];
+  const cx = 450, cy = 310;
+
+  const nodes = [];
+  const edges = [];
+
+  // Center node
+  nodes.push({ h, x: cx, y: cy, kind: "center", badge: "本卦" });
+
+  // Core structural relations (top-left, top-right, bottom)
+  const coreDefs = [
+    { num: h.cuo,  angle: -145, dist: 195, color: "#d4a853", dash: "6 4", label: "错卦" },
+    { num: h.zong, angle: -35,  dist: 195, color: "#4fa39b", dash: "",    label: "综卦" },
+    { num: h.hu,   angle: 90,   dist: 195, color: "#9d7bc2", dash: "",    label: "互卦" }
+  ];
+
+  const placed = new Map();
+  placed.set(h.num, { x: cx, y: cy });
+
+  coreDefs.forEach(d => {
+    const target = HEX_BY_NUM[d.num];
+    if (d.num === h.num) {
+      edges.push({ self: true, color: d.color, label: d.label + "(自身)" });
+      return;
+    }
+    const rad = d.angle * Math.PI / 180;
+    const x = cx + Math.cos(rad) * d.dist;
+    const y = cy + Math.sin(rad) * d.dist;
+    if (!placed.has(d.num)) {
+      placed.set(d.num, { x, y });
+      nodes.push({ h: target, x, y, kind: "core", badge: d.label, color: d.color });
+    }
+    const pt = placed.get(d.num);
+    edges.push({ x1: cx, y1: cy, x2: pt.x, y2: pt.y, color: d.color, dash: d.dash, label: d.label });
+  });
+
+  // 6 single-line Zhi Gua nodes around outer ring
+  if (state.showGraphZhi) {
+    const zhiAngles = [155, 195, -90, 25, -15, 130];
+    const lineNames = ["初变", "二变", "三变", "四变", "五变", "上变"];
+    h.zhi.forEach((zNum, idx) => {
+      const target = HEX_BY_NUM[zNum];
+      const rad = zhiAngles[idx] * Math.PI / 180;
+      const dist = 260;
+      let pt = placed.get(zNum);
+      if (!pt) {
+        pt = { x: cx + Math.cos(rad) * dist, y: cy + Math.sin(rad) * dist };
+        placed.set(zNum, pt);
+        nodes.push({ h: target, x: pt.x, y: pt.y, kind: "zhi", badge: lineNames[idx], color: "rgba(212,168,83,0.65)" });
+      }
+      edges.push({ x1: cx, y1: cy, x2: pt.x, y2: pt.y, color: "rgba(212,168,83,0.42)", dash: "", label: lineNames[idx] });
+    });
+  }
+
+  let edgesSvg = "";
+  edges.forEach(e => {
+    if (e.self) {
+      edgesSvg += `<path d="M ${cx - 20} ${cy - 44} C ${cx - 50} ${cy - 98}, ${cx + 50} ${cy - 98}, ${cx + 20} ${cy - 44}" fill="none" stroke="${e.color}" stroke-width="1.8"/>`;
+      edgesSvg += `<text x="${cx}" y="${cy - 86}" text-anchor="middle" font-size="11" fill="${e.color}">${e.label}</text>`;
+      return;
+    }
+    const mx = (e.x1 + e.x2) / 2;
+    const my = (e.y1 + e.y2) / 2;
+    edgesSvg += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${e.color}" stroke-width="1.8" ${e.dash ? `stroke-dasharray="${e.dash}"` : ""}/>`;
+    edgesSvg += `<rect x="${mx - 20}" y="${my - 9}" width="40" height="16" rx="4" fill="#15171c" stroke="${e.color}" stroke-width="0.6"/>`;
+    edgesSvg += `<text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="10" fill="${e.color}">${e.label}</text>`;
+  });
+
+  const nodesSvg = nodes.map(n => {
+    const isCenter = n.kind === "center";
+    const w = isCenter ? 116 : 94;
+    const ht = isCenter ? 76 : 62;
+    const stroke = isCenter ? "#d4a853" : (n.color || "rgba(212,168,83,0.4)");
+    return `
+      <g class="graph-node" data-gua="${n.h.num}" transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})" style="cursor:pointer;">
+        <rect x="${-w/2}" y="${-ht/2}" width="${w}" height="${ht}" rx="8" fill="${isCenter ? "#23211b" : "#1a1c22"}" stroke="${stroke}" stroke-width="${isCenter ? 2 : 1.2}"/>
+        <text x="0" y="${-ht/2 + 16}" text-anchor="middle" font-size="10" fill="${stroke}">${n.badge} · 第${n.h.num}卦</text>
+        ${svgHexGroup(n.h.bits, -34, -8, 18, 16, isCenter ? "#d4a853" : ELEMENT_COLORS[n.h.element])}<text x="8" y="6" text-anchor="middle" font-size="${isCenter ? 17 : 15}" font-family="var(--font-serif)" fill="#e8e2d5">${n.h.name}</text>
+        <text x="0" y="${ht/2 - 9}" text-anchor="middle" font-size="10" fill="#847f76">${n.h.full}</text>
+      </g>
+    `;
+  }).join("");
+
+  svg.innerHTML = `<g transform="translate(${cx},${cy}) scale(${state.graphZoom}) translate(${-cx},${-cy})">${edgesSvg}${nodesSvg}</g>`;
+}
+
+// =========================================================================
+// RENDER: IDIOMS VIEW
+// =========================================================================
+function renderIdiomsView() {
+  const cats = ["全部", "修身", "治世", "权变", "哲理"];
+  const catsEl = document.getElementById("idiom-cats");
+  catsEl.innerHTML = cats.map(c => {
+    const count = c === "全部" ? DATA.idioms.length : DATA.idioms.filter(i => i.cat === c).length;
+    return `<button class="chip ${state.idiomCat === c ? "active" : ""}" data-icat="${c}" type="button">${c} ${count}</button>`;
+  }).join("");
+
+  const q = state.idiomQuery.trim().toLowerCase();
+  const list = DATA.idioms.filter(i => {
+    if (state.idiomCat !== "全部" && i.cat !== state.idiomCat) return false;
+    if (q && !(i.term.includes(q) || i.quote.includes(q) || i.note.includes(q) || i.source.includes(q))) return false;
+    return true;
+  });
+
+  const grid = document.getElementById("idiom-grid");
+  if (!list.length) {
+    grid.innerHTML = `<div style="color:var(--text-muted);padding:24px;">未找到匹配的典语条目。</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(i => {
+    const h = HEX_BY_NUM[i.gua];
+    const qHtml = i.highlight ? i.quote.replace(i.highlight, `<span class="hl-seal">${i.highlight}</span>`) : i.quote;
+    return `
+      <div class="idiom-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="idiom-term">${i.term}</span>
+          <span class="pill pill-gold">${i.cat}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);">${i.pinyin} · ${i.source}</div>
+        <div class="idiom-quote">${qHtml}</div>
+        <div style="font-size:12px;color:var(--text-secondary);flex:1;">${i.note}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border-subtle);">
+          <span style="font-family:var(--font-serif);font-size:12px;color:var(--gold);display:inline-flex;align-items:center;gap:6px;">${hexSvg(h.bits,{width:14,height:15,color:"#d4a853"})} 第${h.num}卦 ${h.full}</span>
+          <button class="btn btn-sm" data-idiom-jump="${h.num}" type="button">查看本卦 ▸</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// =========================================================================
+// RENDER: INTERACTIVE BUILDER & DIVINATION VIEW
+// =========================================================================
+function renderBuilderView() {
+  const names = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+  const meta = {
+    7: { label: "少阳", sym: "———", changing: false, bit: "1", zhiBit: "1" },
+    8: { label: "少阴", sym: "—  —", changing: false, bit: "0", zhiBit: "0" },
+    9: { label: "老阳 · 变", sym: "——— ○", changing: true,  bit: "1", zhiBit: "0" },
+    6: { label: "老阴 · 变", sym: "—  — ×", changing: true,  bit: "0", zhiBit: "1" }
+  };
+
+  // Display top-to-bottom (idx 5 down to 0)
+  let linesHtml = "";
+  for (let i = 5; i >= 0; i--) {
+    const v = state.builderLines[i];
+    const m = meta[v];
+    linesHtml += `
+      <div class="line-slot ${m.changing ? "changing" : ""}" data-bline="${i}">
+        <span class="serif" style="color:var(--gold);width:38px;">${names[i]}</span>
+        <span style="font-family:monospace;font-size:15px;letter-spacing:2px;color:${m.changing ? "#f08a80" : "var(--text-primary)"};">${m.sym}</span>
+        <span class="pill ${m.changing ? "pill-seal" : ""}">${m.label}</span>
+      </div>
+    `;
+  }
+  document.getElementById("builder-lines").innerHTML = linesHtml;
+
+  const benBits = state.builderLines.map(v => meta[v].bit).join("");
+  const zhiBits = state.builderLines.map(v => meta[v].zhiBit).join("");
+  const changingIdx = state.builderLines.map((v, idx) => meta[v].changing ? idx : -1).filter(i => i >= 0);
+
+  const benH = HEX_BY_BITS[benBits];
+  const huH = HEX_BY_NUM[benH.hu];
+  const zhiH = HEX_BY_BITS[zhiBits];
+
+  const cardHtml = (title, h, extra = "") => `
+    <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:11px;color:var(--gold);display:flex;justify-content:space-between;"><span>${title}</span><span>第${h.num}卦</span></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        ${hexSvg(h.bits, { width: 32, height: 38, color: "#d4a853", changingIdx: title === "本卦" ? changingIdx : [] })}
+        <div>
+          <div class="serif" style="font-size:16px;">${h.name} · ${h.full}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${h.palace}宫·${h.element} · ${h.upper}上${h.lower}下</div>
+        </div>
+      </div>
+      <div class="serif" style="font-size:12.5px;color:var(--text-secondary);">${h.guaci}</div>
+      ${extra}
+    </div>
+  `;
+
+  const changedLinesBlock = changingIdx.length ? `
+    <div style="margin-top:12px;padding:10px 12px;border-radius:7px;border:1px solid rgba(194,65,54,0.35);background:var(--seal-soft);">
+      <div style="font-size:11.5px;color:#f08a80;margin-bottom:6px;">动爻爻辞（共 ${changingIdx.length} 爻发动）</div>
+      ${changingIdx.map(idx => `<div class="serif" style="font-size:13px;margin-bottom:4px;"><strong>${lineLabel(idx, benH.bits[idx])}：</strong>${benH.lines[idx]}</div>`).join("")}
+    </div>
+  ` : `<div style="margin-top:12px;font-size:12px;color:var(--text-muted);">当前无动爻（六爻皆静），以本卦卦辞为主断。点击左侧任意爻位可设为老阳/老阴动爻。</div>`;
+
+  document.getElementById("builder-result").innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
+      ${cardHtml("本卦", benH, `<button class="btn btn-sm" data-builder-open="${benH.num}" type="button">查看详注 ▸</button>`)}
+      ${cardHtml("互卦", huH, `<button class="btn btn-sm" data-builder-open="${huH.num}" type="button">查看详注 ▸</button>`)}
+      ${cardHtml(changingIdx.length ? "之卦（变卦）" : "之卦（无变）", zhiH, `<button class="btn btn-sm" data-builder-open="${zhiH.num}" type="button">查看详注 ▸</button>`)}
+    </div>
+    ${changedLinesBlock}
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-gold btn-sm" id="btn-builder-compare" data-left="${benH.num}" data-right="${zhiH.num}" type="button">⇄ 在对照视图比较本卦与之卦</button>
+    </div>
+  `;
+}
+
+// =========================================================================
+// RENDER: SPLIT-SCREEN COMPARE OVERLAY
+// =========================================================================
+function renderCompare() {
+  const leftSel = document.getElementById("cmp-left");
+  const rightSel = document.getElementById("cmp-right");
+  if (!leftSel.options.length) {
+    const opts = DATA.hexagrams.map(h => `<option value="${h.num}">第${String(h.num).padStart(2, "0")}卦 · ${h.full}</option>`).join("");
+    leftSel.innerHTML = opts;
+    rightSel.innerHTML = opts;
+  }
+  leftSel.value = state.compareLeft;
+  rightSel.value = state.compareRight;
+
+  const hL = HEX_BY_NUM[state.compareLeft];
+  const hR = HEX_BY_NUM[state.compareRight];
+
+  const renderCol = (h, other) => `
+    <div class="compare-col">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="entry-glyph-box">${hexSvg(h.bits, { width: 42, height: 52, color: "#d4a853", diffBits: other.bits })}</div>
+        <div>
+          <div class="pill pill-gold" style="margin-bottom:4px;">${h.section} · 第${h.num}卦 · ${h.palace}宫(${h.element})</div>
+          <div class="entry-title">${h.name} · ${h.full}</div>
+          <div class="entry-sub">${h.upper}上${h.lower}下 · ${h.yangCount}阳${6 - h.yangCount}阴${state.showEn ? ` · ${h.en}` : ""}</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-card-label"><span>卦辞</span></div>
+        <div class="quote-text">${h.guaci}</div>
+      </div>
+      <div class="quote-card" style="border-left-color:var(--teal);">
+        <div class="quote-card-label" style="color:var(--teal);"><span>大象传</span></div>
+        <div class="quote-text">${h.daxiang}</div>
+      </div>
+      <div class="yao-list">
+        ${h.lines.map((txt, idx) => {
+          const isDiff = h.bits[idx] !== other.bits[idx];
+          return `
+            <div class="yao-item ${isDiff ? "diff-mark" : ""}">
+              <div class="yao-left"><span class="yao-pos">${lineLabel(idx, h.bits[idx])}</span></div>
+              <div class="yao-content"><div class="yao-text">${txt}</div></div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("compare-body").innerHTML = renderCol(hL, hR) + renderCol(hR, hL);
+}
+
+// =========================================================================
+// MASTER RENDER & EVENT WIRING
+// =========================================================================
+function renderActiveView() {
+  if (state.view === "atlas") renderAtlasCanvas();
+  else if (state.view === "graph") renderGraphView();
+  else if (state.view === "idioms") renderIdiomsView();
+  else if (state.view === "builder") renderBuilderView();
+}
+
+function renderAll() {
+  renderHeaderAndHud();
+  renderScrubber();
+  renderFilterChips();
+  renderDetailDrawer();
+  renderActiveView();
+  if (state.compareOpen) renderCompare();
+}
+
+function wireEvents() {
+  // Left rail navigation
+  document.querySelectorAll(".rail-btn[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => setView(btn.dataset.view));
+  });
+
+  // Atlas layout switcher
+  document.querySelectorAll(".seg-btn[data-layout]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.layout = btn.dataset.layout;
+      document.querySelectorAll(".seg-btn[data-layout]").forEach(b => b.classList.toggle("active", b === btn));
+      renderAtlasCanvas();
+    });
+  });
+
+  // Canvas click delegation (SVG & grid cells)
+  document.getElementById("atlas-canvas-wrap").addEventListener("click", e => {
+    const target = e.target.closest("[data-gua]");
+    if (target) selectHex(parseInt(target.dataset.gua, 10), { openDrawer: true });
+  });
+
+  // Graph click delegation
+  document.getElementById("graph-svg").addEventListener("click", e => {
+    const node = e.target.closest(".graph-node");
+    if (node) selectHex(parseInt(node.dataset.gua, 10), { openDrawer: true });
+  });
+
+  // Graph zoom & toggle
+  document.getElementById("btn-graph-zoom-in").addEventListener("click", () => {
+    state.graphZoom = Math.min(1.7, +(state.graphZoom + 0.15).toFixed(2));
+    renderGraphView();
+  });
+  document.getElementById("btn-graph-zoom-out").addEventListener("click", () => {
+    state.graphZoom = Math.max(0.55, +(state.graphZoom - 0.15).toFixed(2));
+    renderGraphView();
+  });
+  document.getElementById("btn-graph-zoom-reset").addEventListener("click", () => {
+    state.graphZoom = 1;
+    renderGraphView();
+  });
+  document.getElementById("btn-graph-zhi").addEventListener("click", e => {
+    state.showGraphZhi = !state.showGraphZhi;
+    e.currentTarget.classList.toggle("active", state.showGraphZhi);
+    renderGraphView();
+  });
+
+  // Filter drawer controls
+  document.getElementById("btn-filter-toggle").addEventListener("click", () => {
+    state.filterOpen = !state.filterOpen;
+    document.getElementById("filter-drawer").classList.toggle("open", state.filterOpen);
+    renderHeaderAndHud();
+  });
+  document.getElementById("btn-filter-reset").addEventListener("click", () => {
+    state.filters = { section: null, element: null, upper: null, lower: null, yang: null, palace: null };
+    renderAll();
+  });
+  document.getElementById("filter-drawer").addEventListener("click", e => {
+    const chip = e.target.closest(".chip[data-fkey]");
+    if (!chip) return;
+    const k = chip.dataset.fkey;
+    const v = k === "yang" ? parseInt(chip.dataset.fval, 10) : chip.dataset.fval;
+    state.filters[k] = state.filters[k] === v ? null : v;
+    renderAll();
+  });
+  ["cuo", "zong", "hu"].forEach(rel => {
+    document.getElementById("opt-" + rel).addEventListener("change", e => {
+      const key = "show" + rel.charAt(0).toUpperCase() + rel.slice(1);
+      state[key] = e.target.checked;
+      renderAtlasCanvas();
+    });
+  });
+
+  // Scrubber tabs, sparkline, slider, play
+  document.getElementById("scrubber-tabs").addEventListener("click", e => {
+    const btn = e.target.closest(".scrubber-tab");
+    if (!btn) return;
+    const k = btn.dataset.scrub;
+    if (k === "all") { state.filters.section = null; state.filters.palace = null; }
+    else if (k === "上经" || k === "下经") {
+      state.filters.palace = null;
+      state.filters.section = state.filters.section === k ? null : k;
+      if (state.filters.section === "上经" && state.selected > 30) state.selected = 1;
+      if (state.filters.section === "下经" && state.selected <= 30) state.selected = 31;
+    } else if (k.startsWith("p:")) {
+      const p = k.slice(2);
+      state.filters.section = null;
+      state.filters.palace = state.filters.palace === p ? null : p;
+      const first = DATA.hexagrams.find(h => h.palace === p && h.rankIdx === 0);
+      if (first && state.filters.palace) state.selected = first.num;
+    }
+    renderAll();
+  });
+  document.getElementById("sparkline-row").addEventListener("click", e => {
+    const bar = e.target.closest(".spark-bar");
+    if (bar) selectHex(parseInt(bar.dataset.gua, 10));
+  });
+  document.getElementById("scrubber-slider").addEventListener("input", e => {
+    selectHex(parseInt(e.target.value, 10));
+  });
+  document.getElementById("btn-scrub-prev").addEventListener("click", () => {
+    selectHex(state.selected === 1 ? 64 : state.selected - 1);
+  });
+  document.getElementById("btn-scrub-next").addEventListener("click", () => {
+    selectHex(state.selected === 64 ? 1 : state.selected + 1);
+  });
+  document.getElementById("btn-scrub-play").addEventListener("click", () => {
+    state.playing = !state.playing;
+    const btn = document.getElementById("btn-scrub-play");
+    btn.textContent = state.playing ? "⏸" : "▶";
+    clearInterval(state.playTimer);
+    if (state.playing) {
+      state.playTimer = setInterval(() => {
+        selectHex(state.selected === 64 ? 1 : state.selected + 1);
+      }, 1800);
+    }
+  });
+
+  // HUD context badge & digest card
+  document.getElementById("hud-context-badge").addEventListener("click", () => {
+    state.drawerOpen = !state.drawerOpen;
+    renderHeaderAndHud();
+    renderDetailDrawer();
+  });
+  document.getElementById("btn-digest-open").addEventListener("click", () => {
+    state.drawerOpen = true;
+    renderHeaderAndHud();
+    renderDetailDrawer();
+  });
+  document.getElementById("btn-digest-next").addEventListener("click", () => {
+    selectHex(state.selected === 64 ? 1 : state.selected + 1);
+  });
+
+  // Right detail drawer controls & delegation
+  document.getElementById("btn-prev-gua").addEventListener("click", () => selectHex(state.selected === 1 ? 64 : state.selected - 1));
+  document.getElementById("btn-next-gua").addEventListener("click", () => selectHex(state.selected === 64 ? 1 : state.selected + 1));
+  document.getElementById("btn-drawer-close").addEventListener("click", () => {
+    state.drawerOpen = false;
+    renderHeaderAndHud();
+    renderDetailDrawer();
+  });
+  document.getElementById("btn-drawer-graph").addEventListener("click", () => setView("graph"));
+  document.getElementById("btn-drawer-compare").addEventListener("click", () => {
+    const h = HEX_BY_NUM[state.selected];
+    openCompare(h.num, h.cuo);
+  });
+  document.getElementById("drawer-body").addEventListener("click", e => {
+    const jump = e.target.closest("[data-jump-gua]");
+    if (jump) {
+      selectHex(parseInt(jump.dataset.jumpGua, 10), { openDrawer: true });
+      return;
+    }
+    const idiomBtn = e.target.closest("[data-open-idiom]");
+    if (idiomBtn) {
+      const item = DATA.idioms.find(i => i.id === idiomBtn.dataset.openIdiom);
+      if (item) {
+        state.idiomCat = "全部";
+        state.idiomQuery = item.term;
+        document.getElementById("idiom-search").value = item.term;
+        setView("idioms");
+      }
+      return;
+    }
+    if (e.target.closest("#btn-epistemic")) {
+      document.getElementById("epistemic-detail").classList.toggle("open");
+    }
+  });
+
+  // Global search
+  const searchInput = document.getElementById("global-search");
+  const searchDrop = document.getElementById("search-dropdown");
+  const searchClear = document.getElementById("search-clear");
+  const runSearch = () => {
+    const q = searchInput.value.trim().toLowerCase();
+    searchClear.style.display = q ? "block" : "none";
+    if (!q) { searchDrop.classList.remove("open"); return; }
+    const hexMatches = DATA.hexagrams.filter(h =>
+      h.name.includes(q) || h.full.includes(q) || String(h.num) === q ||
+      h.pinyin.toLowerCase().includes(q) || h.en.toLowerCase().includes(q) ||
+      h.guaci.includes(q) || h.daxiang.includes(q) || h.lines.some(l => l.includes(q))
+    ).slice(0, 8);
+    const idiomMatches = DATA.idioms.filter(i =>
+      i.term.includes(q) || i.quote.includes(q) || i.note.includes(q)
+    ).slice(0, 5);
+
+    let html = "";
+    if (hexMatches.length) {
+      html += `<div class="search-group-title">卦象（${hexMatches.length}）</div>`;
+      html += hexMatches.map(h => `
+        <div class="search-item" data-sgua="${h.num}">
+          <div class="search-item-main">
+            ${hexSvg(h.bits,{width:18,height:20,color:"#d4a853"})}
+            <div>
+              <div class="search-item-title">第${h.num}卦 · ${h.full}</div>
+              <div class="search-item-sub">${h.guaci}</div>
+            </div>
+          </div>
+          <span class="search-tag">${h.palace}宫</span>
+        </div>
+      `).join("");
+    }
+    if (idiomMatches.length) {
+      html += `<div class="search-group-title">典语（${idiomMatches.length}）</div>`;
+      html += idiomMatches.map(i => `
+        <div class="search-item" data-sgua="${i.gua}">
+          <div class="search-item-main">
+            <div>
+              <div class="search-item-title">${i.term}</div>
+              <div class="search-item-sub">${i.source}</div>
+            </div>
+          </div>
+          <span class="search-tag">${i.cat}</span>
+        </div>
+      `).join("");
+    }
+    if (!html) html = `<div style="padding:12px;color:var(--text-muted);text-align:center;">未找到与「${q}」相关的卦象或典语</div>`;
+    searchDrop.innerHTML = html;
+    searchDrop.classList.add("open");
+  };
+  searchInput.addEventListener("input", runSearch);
+  searchInput.addEventListener("focus", runSearch);
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    searchClear.style.display = "none";
+    searchDrop.classList.remove("open");
+  });
+  searchDrop.addEventListener("click", e => {
+    const it = e.target.closest("[data-sgua]");
+    if (!it) return;
+    searchDrop.classList.remove("open");
+    selectHex(parseInt(it.dataset.sgua, 10), { openDrawer: true });
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".search-wrap")) searchDrop.classList.remove("open");
+  });
+
+  // Compare mode
+  function openCompare(leftNum, rightNum) {
+    state.compareLeft = leftNum;
+    state.compareRight = rightNum;
+    state.compareOpen = true;
+    document.getElementById("compare-overlay").classList.add("open");
+    document.getElementById("btn-compare").classList.add("active");
+    renderCompare();
+  }
+  document.getElementById("btn-compare").addEventListener("click", () => {
+    if (state.compareOpen) {
+      state.compareOpen = false;
+      document.getElementById("compare-overlay").classList.remove("open");
+      document.getElementById("btn-compare").classList.remove("active");
+    } else {
+      const h = HEX_BY_NUM[state.selected];
+      openCompare(h.num, h.cuo);
+    }
+  });
+  document.getElementById("btn-cmp-close").addEventListener("click", () => {
+    state.compareOpen = false;
+    document.getElementById("compare-overlay").classList.remove("open");
+    document.getElementById("btn-compare").classList.remove("active");
+  });
+  document.getElementById("cmp-left").addEventListener("change", e => {
+    state.compareLeft = parseInt(e.target.value, 10);
+    renderCompare();
+  });
+  document.getElementById("cmp-right").addEventListener("change", e => {
+    state.compareRight = parseInt(e.target.value, 10);
+    renderCompare();
+  });
+  document.getElementById("btn-cmp-swap").addEventListener("click", () => {
+    const tmp = state.compareLeft;
+    state.compareLeft = state.compareRight;
+    state.compareRight = tmp;
+    renderCompare();
+  });
+  document.getElementById("btn-cmp-cuo").addEventListener("click", () => {
+    state.compareRight = HEX_BY_NUM[state.compareLeft].cuo;
+    renderCompare();
+  });
+  document.getElementById("btn-cmp-zong").addEventListener("click", () => {
+    state.compareRight = HEX_BY_NUM[state.compareLeft].zong;
+    renderCompare();
+  });
+  document.getElementById("btn-cmp-hu").addEventListener("click", () => {
+    state.compareRight = HEX_BY_NUM[state.compareLeft].hu;
+    renderCompare();
+  });
+
+  // Guided Tour button
+  document.getElementById("btn-tour").addEventListener("click", () => {
+    state.tourIdx = (state.tourIdx + 1) % TOUR_STOPS.length;
+    const stop = TOUR_STOPS[state.tourIdx];
+    setView("atlas");
+    selectHex(stop.num, { openDrawer: true });
+    showToast(stop.msg);
+  });
+
+  // Idioms view events
+  document.getElementById("idiom-cats").addEventListener("click", e => {
+    const c = e.target.closest("[data-icat]");
+    if (!c) return;
+    state.idiomCat = c.dataset.icat;
+    renderIdiomsView();
+  });
+  document.getElementById("idiom-search").addEventListener("input", e => {
+    state.idiomQuery = e.target.value;
+    renderIdiomsView();
+  });
+  document.getElementById("idiom-grid").addEventListener("click", e => {
+    const btn = e.target.closest("[data-idiom-jump]");
+    if (!btn) return;
+    selectHex(parseInt(btn.dataset.idiomJump, 10), { openDrawer: true, view: "atlas" });
+  });
+
+  // Builder view events
+  document.getElementById("builder-lines").addEventListener("click", e => {
+    const slot = e.target.closest("[data-bline]");
+    if (!slot) return;
+    const idx = parseInt(slot.dataset.bline, 10);
+    const cycle = [7, 8, 9, 6];
+    const cur = cycle.indexOf(state.builderLines[idx]);
+    state.builderLines[idx] = cycle[(cur + 1) % 4];
+    renderBuilderView();
+  });
+  document.getElementById("btn-cast-coins").addEventListener("click", () => {
+    // Authentic 3-coin probabilities: 6(1/8), 7(3/8), 8(3/8), 9(1/8)
+    const toss = () => {
+      let s = 0;
+      for (let k = 0; k < 3; k++) s += Math.random() < 0.5 ? 2 : 3;
+      return s;
+    };
+    state.builderLines = [toss(), toss(), toss(), toss(), toss(), toss()];
+    renderBuilderView();
+    showToast("三钱起卦完成，已推演本卦、互卦与之卦");
+  });
+  document.getElementById("btn-builder-reset").addEventListener("click", () => {
+    state.builderLines = [7, 7, 7, 7, 7, 7];
+    renderBuilderView();
+  });
+  document.getElementById("builder-result").addEventListener("click", e => {
+    const openBtn = e.target.closest("[data-builder-open]");
+    if (openBtn) {
+      selectHex(parseInt(openBtn.dataset.builderOpen, 10), { openDrawer: true, view: "atlas" });
+      return;
+    }
+    const cmpBtn = e.target.closest("#btn-builder-compare");
+    if (cmpBtn) {
+      openCompare(parseInt(cmpBtn.dataset.left, 10), parseInt(cmpBtn.dataset.right, 10));
+    }
+  });
+
+  // Language toggle & About modal
+  document.getElementById("btn-lang").addEventListener("click", () => {
+    state.showEn = !state.showEn;
+    document.getElementById("lang-glyph").textContent = state.showEn ? "EN" : "简";
+    document.getElementById("btn-lang").classList.toggle("active", state.showEn);
+    renderAll();
+    showToast(state.showEn ? "已开启英文卦名对照" : "已切换为纯简体中文");
+  });
+  document.getElementById("btn-about").addEventListener("click", () => {
+    document.getElementById("about-modal").classList.add("open");
+  });
+  document.getElementById("btn-about-close").addEventListener("click", () => {
+    document.getElementById("about-modal").classList.remove("open");
+  });
+  document.getElementById("about-modal").addEventListener("click", e => {
+    if (e.target.id === "about-modal") document.getElementById("about-modal").classList.remove("open");
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowLeft") selectHex(state.selected === 1 ? 64 : state.selected - 1);
+    else if (e.key === "ArrowRight") selectHex(state.selected === 64 ? 1 : state.selected + 1);
+    else if (e.key === "Escape") {
+      document.getElementById("about-modal").classList.remove("open");
+      if (state.compareOpen) {
+        state.compareOpen = false;
+        document.getElementById("compare-overlay").classList.remove("open");
+        document.getElementById("btn-compare").classList.remove("active");
+      }
+    }
+  });
+}
+
+wireEvents();
+renderAll();
+</script>
+</body>
+</html>
